@@ -1,7 +1,7 @@
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 
-from config.settings import env_bool, env_list, env_str
+from config.settings import env_bool, env_int, env_list, env_str
 
 
 def test_env_str_returns_the_value(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -48,3 +48,18 @@ def test_env_list_uses_default_when_empty(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setenv("LISTAQUI_TEST", "")
 
     assert env_list("LISTAQUI_TEST", default=["localhost"]) == ["localhost"]
+
+
+def test_env_int_reads_a_number_or_uses_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LISTAQUI_TEST", "2")
+    assert env_int("LISTAQUI_TEST", default=0) == 2
+
+    monkeypatch.setenv("LISTAQUI_TEST", "")
+    assert env_int("LISTAQUI_TEST", default=0) == 0
+
+
+def test_env_int_rejects_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LISTAQUI_TEST", "um")
+
+    with pytest.raises(ImproperlyConfigured, match="LISTAQUI_TEST"):
+        env_int("LISTAQUI_TEST", default=0)

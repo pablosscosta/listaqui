@@ -11,13 +11,17 @@ type InviteLinkSectionProps = {
   household: Household;
 };
 
+type Notice = { text: string; isError: boolean };
+
+const NO_NOTICE: Notice = { text: "", isError: false };
+
 function isUserCancel(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
 
 /** The invite link: copy it, share it or replace it with a new one. */
 export default function InviteLinkSection({ household }: InviteLinkSectionProps) {
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<Notice>(NO_NOTICE);
   const renew = useRenewInvite(household.id);
   const { general } = describeError(renew.error);
   const titleId = useId();
@@ -29,9 +33,9 @@ export default function InviteLinkSection({ household }: InviteLinkSectionProps)
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
-      setNotice("Link copiado.");
+      setNotice({ text: "Link copiado.", isError: false });
     } catch {
-      setNotice("Não deu para copiar. Toque no link, selecione e copie.");
+      setNotice({ text: "Não deu para copiar. Toque no link, selecione e copie.", isError: true });
     }
   }
 
@@ -44,15 +48,16 @@ export default function InviteLinkSection({ household }: InviteLinkSectionProps)
       });
     } catch (error) {
       if (!isUserCancel(error)) {
-        setNotice("Não deu para compartilhar. Use Copiar link.");
+        setNotice({ text: "Não deu para compartilhar. Use Copiar link.", isError: true });
       }
     }
   }
 
   function renewLink() {
-    setNotice("");
+    setNotice(NO_NOTICE);
     renew.mutate(undefined, {
-      onSuccess: () => setNotice("Link novo gerado. O anterior não funciona mais."),
+      onSuccess: () =>
+        setNotice({ text: "Link novo gerado. O anterior não funciona mais.", isError: false }),
     });
   }
 
@@ -87,8 +92,9 @@ export default function InviteLinkSection({ household }: InviteLinkSectionProps)
           </button>
         )}
       </div>
-      <p className={styles.notice} role="status">
-        {notice}
+      {/* One live region for both outcomes: a failed copy is announced too, styled as an error. */}
+      <p className={notice.isError ? formStyles.alert : formStyles.success} role="status">
+        {notice.text}
       </p>
       {general && (
         <p className={formStyles.alert} role="alert">

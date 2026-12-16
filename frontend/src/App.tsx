@@ -19,7 +19,9 @@ export default function App() {
     if (session.isError && !session.isFetching) {
       return (
         <StatusScreen>
-          <p role="alert">Sem conexão com o servidor.</p>
+          <p className={formStyles.alert} role="alert">
+            Sem conexão com o servidor.
+          </p>
           <button className={formStyles.button} type="button" onClick={() => session.refetch()}>
             Tentar de novo
           </button>

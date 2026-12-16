@@ -13,21 +13,20 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existe só a fundação; as funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
+> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existem a fundação e a conta com login; as outras funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
 
 ## Demonstração
 
-Ainda não há deploy. Para ver a tela inicial localmente, siga [Como rodar localmente](#como-rodar-localmente).
+Ainda não há deploy. Para criar uma conta e entrar localmente, siga [Como rodar localmente](#como-rodar-localmente).
 
 ## Funcionalidades
 
-Já pronto (fundação):
-- Tela inicial com a identidade do produto, que confere se o servidor está no ar.
-- API com login obrigatório por padrão e um formato único de erro em todos os endpoints.
-- Usuário que entra por e-mail e tem um nome de exibição.
+Já pronto:
+- Criar conta com nome, e-mail e senha; entrar e sair. A sessão dura 90 dias e continua depois de recarregar ou fechar o app.
+- Telas Entrar e Criar conta pensadas para o celular, com o erro de cada campo abaixo dele.
+- API com login obrigatório por padrão (401 sem login), proteção CSRF, limite de 10 tentativas de login por minuto e um formato único de erro em todos os endpoints.
 
 Em construção (MVP, ver [roadmap](docs/ROADMAP.md)):
-- Conta e sessão que não cai ao recarregar.
 - Casa compartilhada com link de convite.
 - Lista do mês e lista de urgentes.
 - "Eu compro" → "Comprei": todos veem quem vai comprar o quê.
@@ -97,15 +96,15 @@ cd backend && .venv/bin/pytest            # testes + cobertura (falha abaixo de 
 cd frontend && npm run coverage           # testes + cobertura (falha abaixo de 70%)
 ```
 
-- **Backend:** usuário por e-mail (normalização, unicidade, senha com hash), formato único de erro da API, rota de saúde, entrega do frontend compilado e leitura das variáveis de ambiente.
-- **Frontend:** a tela inicial nos estados "conferindo", "no ar" e "sem conexão".
+- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), usuário por e-mail, formato único de erro, entrega do frontend compilado e leitura das variáveis de ambiente.
+- **Frontend:** telas Entrar e Criar conta (erros por campo, envio, sem conexão), redirecionamento de quem não entrou, sair (inclusive com a sessão já encerrada) e o cliente da API (token CSRF e respostas inesperadas).
 
 O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, testes com cobertura e, no frontend, o build com checagem de tipos. Cada lado roda em push na `main` e em pull requests que alteram a pasta dele.
 
 ## Decisões e aprendizados
 
 - **Reconstruir em vez de remendar.** O MVP de 2025 tinha a API aberta, uma casa global e a renovação de sessão quebrada. Com ~20 arquivos, reconstruir a fundação custava menos que refatorar ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)).
-- **Sessão em vez de JWT.** O refresh token do MVP nunca renovava a sessão. Com frontend e API na mesma origem, a sessão do Django resolve o problema com menos código ([ADR 0003](docs/adr/0003-login-por-sessao.md)).
+- **Sessão em vez de JWT.** O refresh token do MVP nunca renovava a sessão. Com frontend e API na mesma origem, a sessão do Django resolve o problema com menos código ([ADR 0003](docs/adr/0003-login-por-sessao.md)). O DRF só confere o CSRF de quem já entrou; aqui o login e o cadastro também são conferidos, para outro site não conseguir logar alguém numa conta dele ([spec 0001](docs/specs/0001-conta-e-sessao.md)).
 - **Concorrência garantida no banco.** "Eu compro" vai ser uma atualização condicional: se outra pessoa assumiu o item antes, nada muda e a API responde 409 ([ADR 0005](docs/adr/0005-eu-compro-atomico.md)).
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).
 

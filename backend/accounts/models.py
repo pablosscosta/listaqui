@@ -29,6 +29,15 @@ class User(AbstractUser):
     last_name = None  # type: ignore[assignment]
     email = models.EmailField("e-mail", unique=True)
     display_name = models.CharField("nome de exibição", max_length=40)
+    # One household per person in the MVP (ADR 0004); empty until they create or join one.
+    household = models.ForeignKey(
+        "households.Household",
+        verbose_name="casa",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="members",
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: ClassVar[list[str]] = ["display_name"]

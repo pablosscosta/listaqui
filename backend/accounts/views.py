@@ -1,15 +1,13 @@
-import math
-
 from django.contrib.auth import login, logout
 from django.db import IntegrityError, transaction
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
-from rest_framework.exceptions import Throttled, ValidationError
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.throttling import BaseThrottle, SimpleRateThrottle
+from rest_framework.throttling import BaseThrottle
 from rest_framework.views import APIView
 
 from accounts.serializers import (
@@ -18,28 +16,17 @@ from accounts.serializers import (
     SignUpSerializer,
     UserSerializer,
 )
+from core.throttling import FriendlyThrottleMixin, PerIpRateThrottle
 
-THROTTLED_MESSAGE = "Muitas tentativas. Espere um minuto e tente de novo."
 
-
-class CredentialsRateThrottle(SimpleRateThrottle):
-    """Counts attempts that send a password (login and sign-up) per IP, logged in or not."""
+class CredentialsRateThrottle(PerIpRateThrottle):
+    """Counts attempts that send a password (login and sign-up)."""
 
     scope = "credentials"
 
-    def get_cache_key(self, request: Request, view: APIView) -> str:
-        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
-
-
-class CredentialThrottleMixin:
-    def throttled(self, request: Request, wait: float | None) -> None:
-        exc = Throttled(detail=THROTTLED_MESSAGE)  # Without DRF's "available in N s" suffix.
-        exc.wait = math.ceil(wait) if wait is not None else None  # Keeps Retry-After.
-        raise exc
-
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
-class SessionView(CredentialThrottleMixin, APIView):
+class SessionView(FriendlyThrottleMixin, APIView):
     """The logged-in session: read it (who am I), create it (login) or delete it (logout)."""
 
     def get_permissions(self) -> list[BasePermission]:
@@ -67,7 +54,7 @@ class SessionView(CredentialThrottleMixin, APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class UserCreateView(CredentialThrottleMixin, APIView):
+class UserCreateView(FriendlyThrottleMixin, APIView):
     """Sign-up: creates the account and starts the session right away."""
 
     permission_classes = [AllowAny]

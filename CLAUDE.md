@@ -30,6 +30,7 @@ Frontend (em `frontend/`):
 - Lista sincronizada por consulta periódica de 10 s, sem tempo real (ADR 0006).
 
 ## Regras do projeto
+- Mobile-first: toda tela começa pelo celular (320 px) e é conferida em 320, 768, 1024 e 1440 px; alvos de toque usam `--tap-target`.
 - Toda cor, espaçamento e raio vem de `frontend/src/styles/tokens.css`; textos seguem o tom de `docs/marca.md`.
 - Bibliotecas da arquitetura (React Router, TanStack Query, vite-plugin-pwa) entram com a primeira funcionalidade que as usa.
 - Cobertura mínima de 70% nos dois lados, conferida no CI.

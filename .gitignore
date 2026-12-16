@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/staticfiles/
+
+# Dados e segredos locais
+*.sqlite3
+.env
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (worktrees locais)
+.claude/worktrees/

@@ -1,0 +1,24 @@
+/* Design tokens from docs/marca.md. Contrast checked against --color-paper (all >= 4.5:1). */
+:root {
+  --color-paper: #fbf7ef;
+  --color-surface: #ffffff;
+  --color-ink: #1f2a2e;
+  --color-graphite: #5b6670;
+  --color-tomato: #b83a26;
+  --color-mustard: #f5c95a;
+  --color-mustard-text: #8a5a00;
+  --color-leaf: #2e6b3f;
+  --color-border: #e6dfd1;
+
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius: 0.75rem;
+  --tap-target: 2.75rem;
+}

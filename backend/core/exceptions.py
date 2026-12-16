@@ -3,7 +3,7 @@
 from typing import Any
 
 from rest_framework import status
-from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.exceptions import APIException, NotAuthenticated, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
@@ -17,6 +17,8 @@ CODES_BY_STATUS = {
     status.HTTP_429_TOO_MANY_REQUESTS: "THROTTLED",
 }
 
+NOT_AUTHENTICATED_MESSAGE = "Entre na sua conta para continuar."
+
 
 def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
     response = exception_handler(exc, context)
@@ -26,6 +28,9 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
     if isinstance(exc, ValidationError):
         message = "Confira os dados enviados."
         details = response.data
+    elif isinstance(exc, NotAuthenticated):
+        message = NOT_AUTHENTICATED_MESSAGE
+        details = {}
     else:
         detail = exc.detail if isinstance(exc, APIException) else response.data
         message = str(detail)

@@ -37,6 +37,18 @@ Ideia: um bilhete preso na geladeira. Contraste medido contra o fundo papel.
 
 O estado do item nunca é indicado só pela cor: "Ana vai comprar" vem escrito, e o comprado fica riscado.
 
+## Avisos
+Erro geral e confirmação são **ícone e texto, sem caixa**, no mesmo traço do alfinete do ícone:
+
+| Tipo | Ícone | Texto | Exemplo |
+|---|---|---|---|
+| Erro | círculo tomate com "!" branco | tomate, negrito | Sem conexão com o servidor. |
+| Confirmação | círculo folha com "✓" branco | folha, negrito | Link copiado. |
+
+- O ícone garante que o estado não dependa só da cor; leitores de tela leem só o texto.
+- Erro de campo fica abaixo do campo, em texto tomate, sem ícone (o campo já ganha a borda tomate).
+- Falha de uma ação de confirmação (ex.: não deu para copiar) usa o estilo de erro, nunca o de confirmação.
+
 ## Tipografia
 **Atkinson Hyperlegible** (licença OFL), pesos 400 e 700, hospedada no próprio app (`@fontsource`). Foi escolhida pela leitura rápida no celular, andando pelo mercado. Alternativa: a fonte do sistema (`system-ui`).
 
@@ -44,4 +56,4 @@ O estado do item nunca é indicado só pela cor: "Ana vai comprar" vem escrito, 
 Um alfinete de mapa ("aqui") em tomate com um ✓ branco dentro. É um SVG simples, legível a 16 px e que funciona numa cor só. Arquivo: `frontend/public/static/favicon.svg`; componente: `frontend/src/components/Logo.tsx`.
 
 ## O que evitar
-Gradientes, roxo, sombras pesadas, cards todos iguais, texto em caixa alta e ilustrações genéricas de carrinho de supermercado.
+Gradientes, roxo, sombras pesadas, cards todos iguais, texto em caixa alta, avisos em caixa com borda grossa de um lado só (cara de painel genérico) e ilustrações genéricas de carrinho de supermercado.

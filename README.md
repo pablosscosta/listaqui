@@ -17,17 +17,17 @@
 
 ## Demonstração
 
-Ainda não há deploy. Para criar uma conta e entrar localmente, siga [Como rodar localmente](#como-rodar-localmente).
+Ainda não há deploy. Para criar uma conta, criar a casa e convidar alguém localmente, siga [Como rodar localmente](#como-rodar-localmente).
 
 ## Funcionalidades
 
 Já pronto:
 - Criar conta com nome, e-mail e senha; entrar e sair. A sessão dura 90 dias e continua depois de recarregar ou fechar o app.
 - Telas Entrar e Criar conta pensadas para o celular, com o erro de cada campo abaixo dele.
+- Casa compartilhada: depois do cadastro, a pessoa cria a casa ou entra numa existente pelo link de convite. A tela da casa mostra os membros e gera um link novo, que invalida o anterior.
 - API com login obrigatório por padrão (401 sem login), proteção CSRF, limite de 10 tentativas de login por minuto e um formato único de erro em todos os endpoints.
 
 Em construção (MVP, ver [roadmap](docs/ROADMAP.md)):
-- Casa compartilhada com link de convite.
 - Lista do mês e lista de urgentes.
 - "Eu compro" → "Comprei": todos veem quem vai comprar o quê.
 - PWA para o celular, com a lista visível sem sinal.
@@ -96,8 +96,8 @@ cd backend && .venv/bin/pytest            # testes + cobertura (falha abaixo de 
 cd frontend && npm run coverage           # testes + cobertura (falha abaixo de 70%)
 ```
 
-- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), usuário por e-mail, formato único de erro, entrega do frontend compilado e leitura das variáveis de ambiente.
-- **Frontend:** telas Entrar e Criar conta (erros por campo, envio, sem conexão), redirecionamento de quem não entrou, sair (inclusive com a sessão já encerrada) e o cliente da API (token CSRF e respostas inesperadas).
+- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), casa (criar, entrar por convite, uma casa por pessoa, 404 para dados de outra casa, convite novo invalida o anterior, limite de 20 consultas de convite por minuto), usuário por e-mail, formato único de erro, entrega do frontend compilado e leitura das variáveis de ambiente.
+- **Frontend:** telas Entrar, Criar conta, Boas-vindas, Convite e Casa (erros por campo, envio, sem conexão, copiar e compartilhar o convite), redirecionamento de quem não entrou ou ainda não tem casa, sair (inclusive com a sessão já encerrada) e o cliente da API (token CSRF e respostas inesperadas).
 
 O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, testes com cobertura e, no frontend, o build com checagem de tipos. Cada lado roda em push na `main` e em pull requests que alteram a pasta dele.
 
@@ -105,7 +105,8 @@ O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, teste
 
 - **Reconstruir em vez de remendar.** O MVP de 2025 tinha a API aberta, uma casa global e a renovação de sessão quebrada. Com ~20 arquivos, reconstruir a fundação custava menos que refatorar ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)).
 - **Sessão em vez de JWT.** O refresh token do MVP nunca renovava a sessão. Com frontend e API na mesma origem, a sessão do Django resolve o problema com menos código ([ADR 0003](docs/adr/0003-login-por-sessao.md)). O DRF só confere o CSRF de quem já entrou; aqui o login e o cadastro também são conferidos, para outro site não conseguir logar alguém numa conta dele ([spec 0001](docs/specs/0001-conta-e-sessao.md)).
-- **Concorrência garantida no banco.** "Eu compro" vai ser uma atualização condicional: se outra pessoa assumiu o item antes, nada muda e a API responde 409 ([ADR 0005](docs/adr/0005-eu-compro-atomico.md)).
+- **Concorrência garantida no banco.** "Eu compro" vai ser uma atualização condicional: se outra pessoa assumiu o item antes, nada muda e a API responde 409 ([ADR 0005](docs/adr/0005-eu-compro-atomico.md)). O mesmo vale para entrar numa casa: duas requisições ao mesmo tempo não colocam a pessoa em duas casas ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
+- **Isolamento sem revelar o que existe.** Casa de outra pessoa responde 404, igual a uma que não existe; o convite é um token de 128 bits e a consulta tem limite por IP, para não dar para testar tokens em massa ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).
 
 Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).

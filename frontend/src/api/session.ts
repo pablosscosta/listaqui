@@ -1,9 +1,12 @@
 import { ApiError, apiRequest } from "./client";
+import type { HouseholdSummary } from "./households";
 
 export type User = {
   id: number;
   email: string;
   display_name: string;
+  /** null until the person creates or joins a household. */
+  household: HouseholdSummary | null;
 };
 
 export type Credentials = {

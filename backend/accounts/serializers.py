@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from accounts.models import User
+from households.serializers import HouseholdSummarySerializer
 
 # Caps the work of hashing a password sent by anyone (PBKDF2 runs over the whole value).
 PASSWORD_MAX_LENGTH = 128
@@ -13,9 +14,11 @@ EMAIL_TAKEN_MESSAGE = "Já existe uma conta com este e-mail."
 
 
 class UserSerializer(serializers.ModelSerializer):
+    household = HouseholdSummarySerializer(read_only=True, allow_null=True)
+
     class Meta:
         model = User
-        fields = ("id", "email", "display_name")
+        fields = ("id", "email", "display_name", "household")
         read_only_fields = fields
 
 

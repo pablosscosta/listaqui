@@ -17,9 +17,14 @@ describe("LoginPage", () => {
 
   it("logs in with the CSRF token from the cookie and goes home", async () => {
     document.cookie = "csrftoken=token-do-django";
+    let loggedIn = false;
     const fetchMock = mockApi({
-      "GET /api/session/": NOT_LOGGED_IN,
-      "POST /api/session/": () => json(ANA),
+      // Like the server: after logging in, the session answers with the user.
+      "GET /api/session/": () => (loggedIn ? json(ANA) : NOT_LOGGED_IN()),
+      "POST /api/session/": () => {
+        loggedIn = true;
+        return json(ANA);
+      },
     });
     renderApp("/entrar");
 

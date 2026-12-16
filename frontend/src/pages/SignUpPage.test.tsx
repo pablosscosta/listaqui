@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { apiError, json, mockApi, NOT_LOGGED_IN, renderApp } from "../test/renderApp";
 
-const BIA = { id: 2, email: "bia@exemplo.com", display_name: "Bia" };
+const BIA = { id: 2, email: "bia@exemplo.com", display_name: "Bia", household: null };
 
 async function fillAndSubmit() {
   await userEvent.type(await screen.findByLabelText("Nome"), "Bia");
@@ -15,9 +15,14 @@ async function fillAndSubmit() {
 
 describe("SignUpPage", () => {
   it("creates the account, logs in and goes home", async () => {
+    let signedUp = false;
     const fetchMock = mockApi({
-      "GET /api/session/": NOT_LOGGED_IN,
-      "POST /api/users/": () => json(BIA, 201),
+      // Like the server: once the account exists, the session answers with it.
+      "GET /api/session/": () => (signedUp ? json(BIA) : NOT_LOGGED_IN()),
+      "POST /api/users/": () => {
+        signedUp = true;
+        return json(BIA, 201);
+      },
     });
     renderApp("/criar-conta");
 

@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 
-import { useSession } from "./session";
+import { useCurrentUser, useSession, type HouseholdMember } from "./session";
 
 export type RedirectState = { from?: string } | null;
 
@@ -24,4 +24,23 @@ export function GuestOnly() {
     return <Navigate to={from ?? "/"} replace />;
   }
   return <Outlet />;
+}
+
+/** Screens of the household: whoever has none yet goes to "Boas-vindas" to create or join one. */
+export function RequireHousehold() {
+  const user = useCurrentUser();
+  if (!user.household) {
+    return <Navigate to="/boas-vindas" replace />;
+  }
+  const member: HouseholdMember = { ...user, household: user.household };
+  return <Outlet context={member} />;
+}
+
+/** "Boas-vindas": only for whoever has no household yet (one per person in the MVP). */
+export function RequireNoHousehold() {
+  const user = useCurrentUser();
+  if (user.household) {
+    return <Navigate to="/" replace />;
+  }
+  return <Outlet context={user} />;
 }

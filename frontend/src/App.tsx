@@ -1,12 +1,15 @@
 import { Navigate, Route, Routes } from "react-router";
 
-import { GuestOnly, RequireAuth } from "./auth/RouteGuards";
+import { GuestOnly, RequireAuth, RequireHousehold, RequireNoHousehold } from "./auth/RouteGuards";
 import { useSession } from "./auth/session";
 import formStyles from "./components/Form.module.css";
 import StatusScreen from "./components/StatusScreen";
 import HomePage from "./pages/HomePage";
+import HouseholdPage from "./pages/HouseholdPage";
+import InvitePage from "./pages/InvitePage";
 import LoginPage from "./pages/LoginPage";
 import SignUpPage from "./pages/SignUpPage";
+import WelcomePage from "./pages/WelcomePage";
 
 export default function App() {
   const session = useSession();
@@ -36,8 +39,15 @@ export default function App() {
         <Route path="/entrar" element={<LoginPage />} />
         <Route path="/criar-conta" element={<SignUpPage />} />
       </Route>
+      <Route path="/convite/:token" element={<InvitePage />} />
       <Route element={<RequireAuth />}>
-        <Route path="/" element={<HomePage />} />
+        <Route element={<RequireNoHousehold />}>
+          <Route path="/boas-vindas" element={<WelcomePage />} />
+        </Route>
+        <Route element={<RequireHousehold />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/casa" element={<HouseholdPage />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -1,0 +1,40 @@
+.title {
+  margin: var(--space-4) 0 0;
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin: 0 0 var(--space-3);
+  font-size: 1.25rem;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-graphite);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: var(--color-tomato);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: var(--space-8);
+  }
+}

@@ -5,7 +5,7 @@
 
 ## MVP
 
-- [ ] **1. Conta e sessão** ([ADR 0003](adr/0003-login-por-sessao.md))
+- [x] **1. Conta e sessão** ([ADR 0003](adr/0003-login-por-sessao.md), [spec 0001](specs/0001-conta-e-sessao.md))
   - Cadastro com nome de exibição, e-mail e senha; login e logout.
   - A sessão continua depois de recarregar a página ou fechar o app; só termina ao sair.
   - Sem login, a API responde 401 no formato padrão de erro.
@@ -33,7 +33,7 @@
   - Ações sem conexão avisam em vez de falhar em silêncio.
 
 ## Lançamento
-- [ ] Deploy no PythonAnywhere com script versionado ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)).
+- [ ] Deploy no PythonAnywhere com script versionado ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)). Conferir quantos proxies ficam na frente do Django e definir `DJANGO_NUM_PROXIES` (o limite de tentativas de login depende do IP certo).
 - [ ] Apresentação: topo do README, prévia de link, demo e card do portfólio.
 
 ## Fora do MVP

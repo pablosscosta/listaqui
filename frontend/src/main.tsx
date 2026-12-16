@@ -1,16 +1,19 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './index.css';
+import "@fontsource/atkinson-hyperlegible/400.css";
+import "@fontsource/atkinson-hyperlegible/700.css";
+import "./styles/global.css";
 
-const container = document.getElementById('root');
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-if (container) {
-  ReactDOM.createRoot(container).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-  );
-} else {
-  console.error('O elemento root com id="root" não foi encontrado no HTML.');
+import App from "./App";
+
+const root = document.getElementById("root");
+if (!root) {
+  throw new Error("Elemento #root não encontrado no index.html.");
 }
+
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

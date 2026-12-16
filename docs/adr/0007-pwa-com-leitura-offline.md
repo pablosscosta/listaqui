@@ -1,0 +1,21 @@
+# 0007. PWA com leitura sem conexão
+
+- **Status:** aceita
+- **Data:** 2026-12-16
+
+## Contexto
+A lista é usada no celular, muitas vezes dentro do mercado, onde o sinal é ruim. Sincronizar edições feitas sem conexão (fila, conflitos) é a parte mais complexa do problema e ficou fora do MVP.
+
+## Decisão
+- O app é um PWA instalável (manifest e ícones), com o service worker gerado pelo `vite-plugin-pwa` (Workbox).
+- O shell do app fica em cache; as respostas de leitura da lista usam "rede primeiro, cache se falhar". Sem conexão, a lista aparece na última versão, com a faixa "Sem conexão: mostrando a última versão".
+- Ações (adicionar, "Eu compro", "Comprei") exigem conexão; sem ela, o botão avisa em vez de falhar em silêncio.
+
+## Alternativas
+- **Service worker escrito à mão:** muitas armadilhas de cache e atualização sem ganho.
+- **Edição offline com fila de sincronização:** maior valor no mercado, mas exige resolver conflitos; candidata a depois do MVP.
+- **Sem PWA:** a lista sumiria justamente onde ela é mais usada.
+
+## Consequências
+- Dependência nova (`vite-plugin-pwa`) no frontend.
+- O service worker precisa ser servido na raiz do site para controlar todas as páginas (configuração junto com [0008](0008-frontend-servido-pelo-django.md)).

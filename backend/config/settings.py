@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "accounts",
+    "households",
     "core",
 ]
 
@@ -139,7 +140,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 100,
-    "DEFAULT_THROTTLE_RATES": {"credentials": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {"credentials": "10/min", "invites": "20/min"},
     # Proxies in front of Django. 0 = use REMOTE_ADDR and ignore X-Forwarded-For, which the
     # client can forge; otherwise the client IP is the address added by the outermost proxy.
     "NUM_PROXIES": env_int("DJANGO_NUM_PROXIES", default=0),

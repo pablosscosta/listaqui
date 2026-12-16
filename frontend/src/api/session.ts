@@ -1,0 +1,42 @@
+import { ApiError, apiRequest } from "./client";
+
+export type User = {
+  id: number;
+  email: string;
+  display_name: string;
+};
+
+export type Credentials = {
+  email: string;
+  password: string;
+};
+
+export type SignUpData = Credentials & {
+  display_name: string;
+};
+
+const SESSION_URL = "/api/session/";
+
+/** Who is logged in; null when nobody is. Also makes Django set the CSRF cookie. */
+export async function fetchSession(): Promise<User | null> {
+  try {
+    return await apiRequest<User>(SESSION_URL);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export function logIn(credentials: Credentials): Promise<User> {
+  return apiRequest<User>(SESSION_URL, { method: "POST", body: credentials });
+}
+
+export function logOut(): Promise<void> {
+  return apiRequest<void>(SESSION_URL, { method: "DELETE" });
+}
+
+export function signUp(data: SignUpData): Promise<User> {
+  return apiRequest<User>("/api/users/", { method: "POST", body: data });
+}

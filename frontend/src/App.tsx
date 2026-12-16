@@ -1,37 +1,45 @@
-import { useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
 
-import { fetchServerStatus, type ServerStatus } from "./api/health";
-import styles from "./App.module.css";
-import Logo from "./components/Logo";
-
-const STATUS_TEXT: Record<ServerStatus, string> = {
-  checking: "Conferindo o servidor…",
-  online: "Servidor no ar.",
-  offline: "Sem conexão com o servidor.",
-};
+import { GuestOnly, RequireAuth } from "./auth/RouteGuards";
+import { useSession } from "./auth/session";
+import formStyles from "./components/Form.module.css";
+import StatusScreen from "./components/StatusScreen";
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import SignUpPage from "./pages/SignUpPage";
 
 export default function App() {
-  const [status, setStatus] = useState<ServerStatus>("checking");
+  const session = useSession();
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchServerStatus(controller.signal)
-      .then(setStatus)
-      .catch(() => undefined); // Aborted on unmount: nothing to update.
-    return () => controller.abort();
-  }, []);
+  // Only blocks the screen until the first answer; later refetches keep the current page.
+  if (session.data === undefined) {
+    if (session.isError && !session.isFetching) {
+      return (
+        <StatusScreen>
+          <p role="alert">Sem conexão com o servidor.</p>
+          <button className={formStyles.button} type="button" onClick={() => session.refetch()}>
+            Tentar de novo
+          </button>
+        </StatusScreen>
+      );
+    }
+    return (
+      <StatusScreen>
+        <p role="status">Conferindo sua sessão…</p>
+      </StatusScreen>
+    );
+  }
 
   return (
-    <main className={styles.page}>
-      <Logo className={styles.logo} />
-      <h1 className={styles.title}>Listaqui</h1>
-      <p className={styles.tagline}>
-        Lista de compras compartilhada pela casa, com lista do mês, lista de urgentes e aviso de
-        quem vai comprar cada item.
-      </p>
-      <p className={styles.status} data-status={status} role="status">
-        {STATUS_TEXT[status]}
-      </p>
-    </main>
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path="/entrar" element={<LoginPage />} />
+        <Route path="/criar-conta" element={<SignUpPage />} />
+      </Route>
+      <Route element={<RequireAuth />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }

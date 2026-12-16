@@ -11,9 +11,11 @@ export default defineConfig({
     emptyOutDir: true,
   },
   server: {
+    // Keeps the browser's Host (changeOrigin: false): Django's CSRF check compares the Origin
+    // header with the Host, and the string shorthand would rewrite it to 127.0.0.1:8000.
     proxy: {
-      "/api": "http://127.0.0.1:8000",
-      "/admin": "http://127.0.0.1:8000",
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: false },
+      "/admin": { target: "http://127.0.0.1:8000", changeOrigin: false },
     },
   },
   test: {

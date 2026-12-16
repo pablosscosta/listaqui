@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router";
 
 import { ApiError } from "../api/client";
+import type { HouseholdSummary } from "../api/households";
 import { fetchSession, logIn, logOut, signUp, type User } from "../api/session";
 
 export const SESSION_KEY = ["session"] as const;
@@ -13,6 +14,14 @@ export function useSession() {
 /** The logged-in user, handed down by RequireAuth: only for screens behind it. */
 export function useCurrentUser(): User {
   return useOutletContext<User>();
+}
+
+/** A logged-in person who already belongs to a household. */
+export type HouseholdMember = User & { household: HouseholdSummary };
+
+/** The logged-in member, handed down by RequireHousehold: only for screens behind it. */
+export function useCurrentMember(): HouseholdMember {
+  return useOutletContext<HouseholdMember>();
 }
 
 export function useLogIn() {
@@ -44,6 +53,10 @@ export function useLogOut() {
         }
       }
     },
-    onSuccess: () => queryClient.setQueryData(SESSION_KEY, null),
+    onSuccess: () => {
+      queryClient.setQueryData(SESSION_KEY, null);
+      // The household (and its invite) must not stay in memory for whoever logs in next.
+      queryClient.removeQueries({ queryKey: ["household"] });
+    },
   });
 }

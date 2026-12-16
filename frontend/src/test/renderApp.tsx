@@ -6,7 +6,22 @@ import { vi } from "vitest";
 
 import App from "../App";
 
-export const ANA = { id: 1, email: "ana@exemplo.com", display_name: "Ana" };
+export const HOUSE = { id: 7, name: "Casa das Flores" };
+
+/** Logged in, no household yet. */
+export const ANA = { id: 1, email: "ana@exemplo.com", display_name: "Ana", household: null };
+
+/** Logged in and member of HOUSE. */
+export const ANA_AT_HOME = { ...ANA, household: HOUSE };
+
+export const HOUSEHOLD = {
+  ...HOUSE,
+  invite_token: "convite-123",
+  members: [
+    { id: 1, display_name: "Ana" },
+    { id: 2, display_name: "Bia" },
+  ],
+};
 
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

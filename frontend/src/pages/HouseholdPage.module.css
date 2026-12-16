@@ -19,13 +19,3 @@
   width: 100%;
   color: var(--color-graphite);
 }
-
-.notice {
-  margin: 0;
-  color: var(--color-leaf);
-  font-weight: 700;
-}
-
-.notice:empty {
-  display: none;
-}

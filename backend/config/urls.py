@@ -7,6 +7,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
     path("api/", include("accounts.urls")),
+    path("api/", include("households.urls")),
     # Any other path belongs to the React app (client-side routing).
     re_path(r"^(?!api/|admin/|static/).*$", frontend_index, name="frontend"),
 ]

@@ -41,14 +41,53 @@
   font-size: 0.9375rem;
 }
 
-.alert {
+/* Notices (docs/marca.md, "Avisos"): icon and text, no box. The icon is decorative
+   ("/ ''" keeps screen readers on the text) and keeps the state from relying on color alone. */
+.alert,
+.success {
   margin: 0;
-  padding: var(--space-3);
-  border-left: 4px solid var(--color-tomato);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-tomato);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
   font-weight: 700;
+}
+
+.alert::before,
+.success::before {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+  border-radius: 50%;
+  color: var(--color-surface);
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
+.alert:empty,
+.success:empty {
+  display: none;
+}
+
+.alert {
+  color: var(--color-tomato);
+}
+
+.alert::before {
+  content: "!" / "";
+  background: var(--color-tomato);
+}
+
+.success {
+  color: var(--color-leaf);
+}
+
+.success::before {
+  content: "✓" / "";
+  background: var(--color-leaf);
 }
 
 .button {
@@ -73,4 +112,33 @@
   border: 2px solid var(--color-ink);
   background: var(--color-surface);
   color: var(--color-ink);
+}
+
+.linkButton {
+  composes: button;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.secondaryLinkButton {
+  composes: secondaryButton;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }

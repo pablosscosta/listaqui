@@ -34,7 +34,12 @@ def test_sign_up_creates_the_account_and_logs_in(api: APIClient) -> None:
 
     assert response.status_code == 201
     user = User.objects.get()
-    assert response.json() == {"id": user.id, "email": "bia@exemplo.com", "display_name": "Bia"}
+    assert response.json() == {
+        "id": user.id,
+        "email": "bia@exemplo.com",
+        "display_name": "Bia",
+        "household": None,
+    }
     assert "password" not in response.json()
     assert user.check_password(PASSWORD)
     assert api.get(SESSION_URL).json()["email"] == "bia@exemplo.com"
@@ -112,7 +117,12 @@ def test_login_accepts_the_email_in_any_case(api: APIClient, ana: User) -> None:
     response = log_in(api, email="ANA@Exemplo.COM")
 
     assert response.status_code == 200
-    assert response.json() == {"id": ana.id, "email": "ana@exemplo.com", "display_name": "Ana"}
+    assert response.json() == {
+        "id": ana.id,
+        "email": "ana@exemplo.com",
+        "display_name": "Ana",
+        "household": None,
+    }
     assert api.get(SESSION_URL).status_code == 200
 
 

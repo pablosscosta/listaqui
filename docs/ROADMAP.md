@@ -10,7 +10,7 @@
   - A sessão continua depois de recarregar a página ou fechar o app; só termina ao sair.
   - Sem login, a API responde 401 no formato padrão de erro.
 
-- [ ] **2. Casa compartilhada** ([ADR 0004](adr/0004-modelo-de-dados.md))
+- [x] **2. Casa compartilhada** ([ADR 0004](adr/0004-modelo-de-dados.md), [spec 0002](specs/0002-casa-compartilhada.md))
   - Depois do cadastro, a pessoa cria uma casa ou entra numa existente por link de convite.
   - Todos os membros veem as mesmas listas; ninguém de fora da casa vê ou altera os dados dela (testado na API: 404 para dados de outra casa).
   - A tela da casa mostra os membros e permite gerar um novo convite, invalidando o anterior.

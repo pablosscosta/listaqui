@@ -7,11 +7,11 @@ from accounts.models import User
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "display_name", "is_staff")
+    list_display = ("email", "display_name", "household", "is_staff")
     search_fields = ("email", "display_name")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Perfil", {"fields": ("display_name",)}),
+        ("Perfil", {"fields": ("display_name", "household")}),
         ("Permissões", {"fields": ("is_active", "is_staff", "is_superuser")}),
     )
     add_fieldsets = (

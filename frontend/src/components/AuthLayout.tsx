@@ -6,10 +6,10 @@ import Logo from "./Logo";
 type AuthLayoutProps = {
   title: string;
   children: ReactNode;
-  footer: ReactNode;
+  footer?: ReactNode;
 };
 
-/** Frame shared by "Entrar" and "Criar conta". */
+/** Frame of the screens outside the household: "Entrar", "Criar conta" and the invite. */
 export default function AuthLayout({ title, children, footer }: AuthLayoutProps) {
   return (
     <main className={styles.page}>
@@ -23,7 +23,7 @@ export default function AuthLayout({ title, children, footer }: AuthLayoutProps)
         </h1>
         {children}
       </section>
-      <p className={styles.footer}>{footer}</p>
+      {footer && <p className={styles.footer}>{footer}</p>}
     </main>
   );
 }

@@ -20,6 +20,14 @@ CODES_BY_STATUS = {
 NOT_AUTHENTICATED_MESSAGE = "Entre na sua conta para continuar."
 
 
+class Conflict(APIException):
+    """The request is valid but clashes with the current state (409)."""
+
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "A ação não pôde ser concluída no estado atual."
+    default_code = "conflict"
+
+
 def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
     response = exception_handler(exc, context)
     if response is None:

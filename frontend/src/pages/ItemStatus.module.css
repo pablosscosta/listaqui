@@ -1,0 +1,34 @@
+.claimed,
+.purchased {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Ink on mustard: 9.4:1. */
+.claimed {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-mustard);
+  color: var(--color-ink);
+}
+
+.purchased {
+  color: var(--color-leaf);
+}
+
+/* Same circle as the success notice (docs/marca.md). */
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-leaf);
+  color: var(--color-surface);
+  font-size: 0.75rem;
+}

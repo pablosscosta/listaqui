@@ -8,20 +8,26 @@ import { describeItemError, isGone } from "../items/errors";
 import { LISTS, otherList } from "../items/lists";
 import { useRemoveItem, useUpdateItem } from "../items/queries";
 import styles from "./ItemPanel.module.css";
+import ItemPanelStatus from "./ItemPanelStatus";
 
 export type Notice = { kind: "success" | "alert"; text: string };
 
 const GONE: Notice = { kind: "alert", text: "Este item não está mais na lista." };
 
 type ItemPanelProps = {
+  /** The latest version of the item: the list is read again every 10 s. */
   item: Item;
+  myId: number;
   /** Called with what the list screen should announce, right before the panel closes. */
   onFinish: (notice: Notice | null) => void;
   onClose: () => void;
 };
 
-/** Modal panel to edit, move or remove one item. The native dialog traps focus and handles Esc. */
-export default function ItemPanel({ item, onFinish, onClose }: ItemPanelProps) {
+/**
+ * Modal panel to see who will buy one item and to edit, move or remove it. The native dialog traps
+ * focus and handles Esc. The fields keep what was typed when the list is read again behind it.
+ */
+export default function ItemPanel({ item, myId, onFinish, onClose }: ItemPanelProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [name, setName] = useState(item.name);
@@ -105,6 +111,12 @@ export default function ItemPanel({ item, onFinish, onClose }: ItemPanelProps) {
       <h2 id={titleId} className={styles.title}>
         {item.name}
       </h2>
+      <ItemPanelStatus
+        item={item}
+        myId={myId}
+        onDone={() => finish(null)}
+        onGone={() => finish(GONE)}
+      />
       <form className={formStyles.form} onSubmit={handleSave} noValidate>
         <TextField
           label="Nome"

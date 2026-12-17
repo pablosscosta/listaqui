@@ -1,34 +1,14 @@
 from django.db.models import QuerySet
-from rest_framework import status
-from rest_framework.exceptions import NotFound
+from rest_framework import serializers, status
 from rest_framework.generics import ListAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.models import User
+from items.buying import claim_item, clear_purchased, purchase_item, unclaim_item
 from items.models import Item
 from items.serializers import ItemSerializer
-from items.services import create_item, update_item
-
-ITEM_NOT_FOUND_MESSAGE = "Este item não está mais na lista."
-
-
-def household_items(user: User) -> QuerySet[Item]:
-    """Only the logged-in person's household; no household means no items (ADR 0004)."""
-    if user.household_id is None:
-        return Item.objects.none()
-    return Item.objects.filter(household_id=user.household_id).select_related(
-        "created_by", "claimed_by"
-    )
-
-
-def get_own_item(user: User, pk: int) -> Item:
-    """An item of another household answers exactly like one that does not exist."""
-    item = household_items(user).filter(pk=pk).first()
-    if item is None:
-        raise NotFound(ITEM_NOT_FOUND_MESSAGE)
-    return item
+from items.services import create_item, get_own_item, household_items, update_item
 
 
 class ItemListView(ListAPIView):
@@ -55,3 +35,34 @@ class ItemDetailView(APIView):
     def delete(self, request: Request, pk: int) -> Response:
         get_own_item(request.user, pk).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ItemClaimView(APIView):
+    """Who will buy the item: PUT is "Eu compro", DELETE is "Desistir"."""
+
+    def put(self, request: Request, pk: int) -> Response:
+        return Response(ItemSerializer(claim_item(request.user, pk)).data)
+
+    def delete(self, request: Request, pk: int) -> Response:
+        return Response(ItemSerializer(unclaim_item(request.user, pk)).data)
+
+
+class ItemPurchaseView(APIView):
+    """PUT is "Comprei"."""
+
+    def put(self, request: Request, pk: int) -> Response:
+        return Response(ItemSerializer(purchase_item(request.user, pk)).data)
+
+
+class PurchasedListSerializer(serializers.Serializer):
+    list = serializers.ChoiceField(choices=Item.List.choices)
+
+
+class PurchasedItemsView(APIView):
+    """DELETE is "Limpar comprados" for one list, given as ?list=."""
+
+    def delete(self, request: Request) -> Response:
+        serializer = PurchasedListSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        removed = clear_purchased(request.user, serializer.validated_data["list"])
+        return Response({"removed": removed})

@@ -15,7 +15,7 @@ Para quem divide uma casa e as compras dela. O diferencial é o "Eu compro": tod
 |---|---|---|
 | Botão de assumir | Eu compro | Reservar item |
 | Botão de concluir | Comprei | Confirmar compra |
-| Conflito | A Ana já ficou com esse item. | Erro 409: item indisponível. |
+| Conflito | Ana já ficou com esse item. | Erro 409: item indisponível. |
 | Lista vazia (urgentes) | Nada urgente por aqui. | Nenhum registro encontrado. |
 | Sem conexão | Sem conexão: mostrando a última versão. | Falha na rede. Tente novamente mais tarde. |
 

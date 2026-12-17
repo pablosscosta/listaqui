@@ -13,7 +13,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existem a fundação, a conta com login, a casa compartilhada e as listas; as outras funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
+> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existem a fundação, a conta com login, a casa compartilhada, as listas e o "Eu compro" → "Comprei"; as outras funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
 
 ## Demonstração
 
@@ -26,10 +26,10 @@ Já pronto:
 - Telas Entrar e Criar conta pensadas para o celular, com o erro de cada campo abaixo dele.
 - Casa compartilhada: depois do cadastro, a pessoa cria a casa ou entra numa existente pelo link de convite. A tela da casa mostra os membros e gera um link novo, que invalida o anterior.
 - Listas Urgentes e Mensal em abas com contador: qualquer membro adiciona, edita (nome e observação), move de uma lista para a outra e remove itens, com confirmação antes de remover. Item repetido na mesma lista é avisado ("Café já está na lista."), sem diferenciar maiúsculas nem acentos ("cafe" conta como "Café"), e a regra também vale no banco.
+- "Eu compro" → "Comprei": cada item mostra por escrito quem vai comprar ("Ana vai comprar") ou quem comprou (nome riscado e "Ana comprou"). Só uma pessoa assume cada item; quem tenta depois recebe "Ana já ficou com esse item." Só quem assumiu desiste ou marca "Comprei", e "Limpar comprados" tira os comprados da lista. A lista se atualiza a cada 10 s com o app aberto e ao voltar para ele.
 - API com login obrigatório por padrão (401 sem login), proteção CSRF, limite de 10 tentativas de login por minuto e um formato único de erro em todos os endpoints.
 
 Em construção (MVP, ver [roadmap](docs/ROADMAP.md)):
-- "Eu compro" → "Comprei": todos veem quem vai comprar o quê.
 - PWA para o celular, com a lista visível sem sinal.
 
 ## Tecnologias
@@ -96,8 +96,8 @@ cd backend && .venv/bin/pytest            # testes + cobertura (falha abaixo de 
 cd frontend && npm run coverage           # testes + cobertura (falha abaixo de 70%)
 ```
 
-- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), casa (criar, entrar por convite, uma casa por pessoa, 404 para dados de outra casa, convite novo invalida o anterior, limite de 20 consultas de convite por minuto), usuário por e-mail, formato único de erro, entrega do frontend compilado e leitura das variáveis de ambiente.
-- **Frontend:** telas Entrar, Criar conta, Boas-vindas, Convite e Casa (erros por campo, envio, sem conexão, copiar e compartilhar o convite), redirecionamento de quem não entrou ou ainda não tem casa, sair (inclusive com a sessão já encerrada) e o cliente da API (token CSRF e respostas inesperadas).
+- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), casa (criar, entrar por convite, uma casa por pessoa, 404 para dados de outra casa, convite novo invalida o anterior, limite de 20 consultas de convite por minuto), usuário por e-mail, formato único de erro, entrega do frontend compilado, leitura das variáveis de ambiente e "Eu compro", "Desistir", "Comprei" e "Limpar comprados" (409 para o segundo a assumir, só quem assumiu desiste ou compra, 404 para item de outra casa, conta apagada devolve os itens assumidos a pendente).
+- **Frontend:** telas Entrar, Criar conta, Boas-vindas, Convite e Casa (erros por campo, envio, sem conexão, copiar e compartilhar o convite), redirecionamento de quem não entrou ou ainda não tem casa, sair (inclusive com a sessão já encerrada) o cliente da API (token CSRF e respostas inesperadas) e as ações de compra na lista e no painel (conflito, sem conexão, foco depois da ação e atualização a cada 10 s sem perder o que foi digitado).
 
 O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, testes com cobertura e, no frontend, o build com checagem de tipos. Cada lado roda em push na `main` e em pull requests que alteram a pasta dele.
 
@@ -105,7 +105,7 @@ O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, teste
 
 - **Reconstruir em vez de remendar.** O MVP de 2025 tinha a API aberta, uma casa global e a renovação de sessão quebrada. Com ~20 arquivos, reconstruir a fundação custava menos que refatorar ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)).
 - **Sessão em vez de JWT.** O refresh token do MVP nunca renovava a sessão. Com frontend e API na mesma origem, a sessão do Django resolve o problema com menos código ([ADR 0003](docs/adr/0003-login-por-sessao.md)). O DRF só confere o CSRF de quem já entrou; aqui o login e o cadastro também são conferidos, para outro site não conseguir logar alguém numa conta dele ([spec 0001](docs/specs/0001-conta-e-sessao.md)).
-- **Concorrência garantida no banco.** "Eu compro" vai ser uma atualização condicional: se outra pessoa assumiu o item antes, nada muda e a API responde 409 ([ADR 0005](docs/adr/0005-eu-compro-atomico.md)). O mesmo vale para entrar numa casa: duas requisições ao mesmo tempo não colocam a pessoa em duas casas ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
+- **Concorrência garantida no banco.** "Eu compro" é uma atualização condicional (`UPDATE ... WHERE status = 'pending'`): se outra pessoa assumiu o item antes, nada muda e a API responde 409 com o nome dela ([ADR 0005](docs/adr/0005-eu-compro-atomico.md), [spec 0004](docs/specs/0004-eu-compro.md)). O mesmo vale para entrar numa casa: duas requisições ao mesmo tempo não colocam a pessoa em duas casas ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
 - **Isolamento sem revelar o que existe.** Casa de outra pessoa responde 404, igual a uma que não existe; o convite é um token de 128 bits e a consulta tem limite por IP, para não dar para testar tokens em massa ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
 - **Repetido sem acento, garantido no banco.** Quem escreve "cafe" com pressa recebe o aviso de que "Café" já está na lista. O `LOWER` do SQLite não trata acentos, então o item guarda uma chave normalizada (sem acento, em minúsculas) e a restrição única usa essa chave ([ADR 0012](docs/adr/0012-nome-do-item-sem-acento-e-sem-maiusculas.md)).
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).

@@ -21,9 +21,9 @@
   - Dá para mover um item de uma lista para a outra.
   - Item repetido na mesma lista é avisado ("Café já está na lista").
 
-- [ ] **4. "Eu compro" → "Comprei"** ([ADR 0005](adr/0005-eu-compro-atomico.md), [ADR 0006](adr/0006-sincronizacao-por-consulta-periodica.md))
+- [x] **4. "Eu compro" → "Comprei"** ([ADR 0005](adr/0005-eu-compro-atomico.md), [ADR 0006](adr/0006-sincronizacao-por-consulta-periodica.md), [spec 0004](specs/0004-eu-compro.md))
   - Num item pendente, "Eu compro" faz todos verem "Ana vai comprar".
-  - Só uma pessoa assume cada item; a segunda recebe "A Ana já ficou com esse item." (409, garantido no servidor).
+  - Só uma pessoa assume cada item; a segunda recebe "Ana já ficou com esse item." (409, garantido no servidor).
   - Quem assumiu pode desistir (volta a pendente) ou marcar "Comprei" (fica riscado até "Limpar comprados").
   - A lista se atualiza ao abrir o app, ao voltar para ele e a cada 10 s com ele aberto.
 

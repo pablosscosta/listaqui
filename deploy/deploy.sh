@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deploy do Listaqui no PythonAnywhere (docs/deploy.md). Rode no console Bash do PythonAnywhere:
-#   ~/listaqui/deploy/deploy.sh
+#   bash ~/listaqui/deploy/deploy.sh
 #
 # Atualiza o código pela main, publica o frontend compilado pelo CI (branch frontend-dist),
 # instala as dependências, faz backup do SQLite, migra, coleta os estáticos e recarrega o app.
@@ -103,7 +103,9 @@ check_site() {
   step "Conferindo $SITE_URL"
   # While the workers restart, PythonAnywhere may answer with redirects; retry for a while.
   curl --fail --silent --show-error --location --max-redirs 5 \
-    --retry 6 --retry-delay 5 --retry-all-errors "$SITE_URL/api/health/"
+    --retry 6 --retry-delay 5 --retry-all-errors "$SITE_URL/api/health/" ||
+    fail "o site não respondeu ao /api/health/. A causa aparece no log de erros do app:
+  tail -40 /var/log/${SITE_URL#https://}.error.log"
   echo
   # Django does not redirect to HTTPS here (DJANGO_SECURE_SSL_REDIRECT=false): the "Force HTTPS"
   # option of the web app does it before Django. Confirm it is still on.

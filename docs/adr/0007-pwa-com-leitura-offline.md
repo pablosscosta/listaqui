@@ -19,3 +19,6 @@ A lista é usada no celular, muitas vezes dentro do mercado, onde o sinal é rui
 ## Consequências
 - Dependência nova (`vite-plugin-pwa`) no frontend.
 - O service worker precisa ser servido na raiz do site para controlar todas as páginas (configuração junto com [0008](0008-frontend-servido-pelo-django.md)).
+
+## Nota (2026-12-17, spec 0005)
+O service worker usa o modo `injectManifest` do `vite-plugin-pwa`: um `frontend/src/sw.ts` curto com os módulos do Workbox, em vez do arquivo gerado por inteiro (`generateSW`). O motivo é marcar a resposta que veio do cache (cabeçalho `X-Listaqui-From-Cache`), que é o que mostra a faixa "Sem conexão". Detectar pelo `navigator.onLine` falharia quando o celular diz ter sinal, mas os dados não passam. A decisão de usar o Workbox pelo plugin, e não um service worker escrito à mão, continua.

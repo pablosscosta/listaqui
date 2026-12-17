@@ -1,3 +1,4 @@
+import { clearApiCache } from "../pwa/apiCache";
 import { ApiError, apiRequest } from "./client";
 import type { HouseholdSummary } from "./households";
 
@@ -26,6 +27,9 @@ export async function fetchSession(): Promise<User | null> {
     return await apiRequest<User>(SESSION_URL);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
+      // The session ended on the server (expired, or "Sair" on another tab): its copy goes too,
+      // or the app would open logged in with no signal.
+      await clearApiCache();
       return null;
     }
     throw error;

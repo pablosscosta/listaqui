@@ -1,7 +1,6 @@
 import type { Item } from "../api/items";
-import { describeError } from "../api/client";
 import formStyles from "../components/Form.module.css";
-import { isGone } from "../items/errors";
+import { describeChangeError, isGone } from "../items/errors";
 import { usePurchaseItem, useUnclaimItem } from "../items/queries";
 import { isClaimedBy } from "../items/status";
 import ItemStatus from "./ItemStatus";
@@ -21,7 +20,7 @@ export default function ItemPanelStatus({ item, myId, onDone, onGone }: ItemPane
   const unclaim = useUnclaimItem();
   const purchase = usePurchaseItem();
   const busy = unclaim.isPending || purchase.isPending;
-  const { general } = describeError(unclaim.error ?? purchase.error);
+  const { general } = describeChangeError(unclaim.error ?? purchase.error);
 
   function run(mutation: typeof unclaim) {
     unclaim.reset();

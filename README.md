@@ -13,11 +13,11 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). As cinco funcionalidades do MVP estão prontas: conta com login, casa compartilhada, listas, "Eu compro" → "Comprei" e uso no celular como PWA. Faltam o deploy e a apresentação ([roadmap](docs/ROADMAP.md)).
+> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). As cinco funcionalidades do MVP estão prontas: conta com login, casa compartilhada, listas, "Eu compro" → "Comprei" e uso no celular como PWA. O app está no ar; falta a apresentação ([roadmap](docs/ROADMAP.md)).
 
 ## Demonstração
 
-Ainda não há deploy. Para criar uma conta, criar a casa, convidar alguém e montar as listas localmente, siga [Como rodar localmente](#como-rodar-localmente).
+No ar em **https://pablosscosta.pythonanywhere.com**: crie uma conta, crie a casa e convide alguém pelo link. Para rodar localmente, siga [Como rodar localmente](#como-rodar-localmente). O deploy está descrito em [`docs/deploy.md`](docs/deploy.md).
 
 ## Funcionalidades
 
@@ -127,7 +127,7 @@ Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).
 
 ## Próximos passos
 
-Deploy no PythonAnywhere (passo a passo em [`docs/deploy.md`](docs/deploy.md)) e a apresentação do projeto. Detalhes no [roadmap](docs/ROADMAP.md).
+A apresentação do projeto (topo do README, prévia de link, demo e card do portfólio). Detalhes no [roadmap](docs/ROADMAP.md).
 
 ## Licença
 

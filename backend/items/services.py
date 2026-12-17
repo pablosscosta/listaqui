@@ -3,14 +3,34 @@
 from typing import Any
 
 from django.db import IntegrityError, transaction
+from django.db.models import QuerySet
+from rest_framework.exceptions import NotFound
 
 from accounts.models import User
 from core.exceptions import Conflict
 from items.models import Item, name_key
 
+ITEM_NOT_FOUND_MESSAGE = "Este item não está mais na lista."
 NO_HOUSEHOLD_MESSAGE = "Crie ou entre numa casa para usar as listas."
 # SQLite names the columns of the broken unique index; PostgreSQL names the constraint and the key.
 UNIQUE_NAME_COLUMN = "name_key"
+
+
+def household_items(user: User) -> QuerySet[Item]:
+    """Only the logged-in person's household; no household means no items (ADR 0004)."""
+    if user.household_id is None:
+        return Item.objects.none()
+    return Item.objects.filter(household_id=user.household_id).select_related(
+        "created_by", "claimed_by"
+    )
+
+
+def get_own_item(user: User, pk: int) -> Item:
+    """An item of another household answers exactly like one that does not exist."""
+    item = household_items(user).filter(pk=pk).first()
+    if item is None:
+        raise NotFound(ITEM_NOT_FOUND_MESSAGE)
+    return item
 
 
 def duplicate_message(name: str) -> str:

@@ -182,7 +182,9 @@ describe("ListsPage: adding", () => {
 
     await userEvent.type(await screen.findByLabelText("Adicionar em Urgentes"), "Café{Enter}");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Sem conexão com o servidor.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Sem conexão: a mudança não foi salva.",
+    );
   });
 });
 
@@ -277,7 +279,7 @@ describe("ListsPage: item panel", () => {
     await userEvent.click(within(panel).getByRole("button", { name: "Sim, remover" }));
 
     expect(await within(panel).findByRole("alert")).toHaveTextContent(
-      "Sem conexão com o servidor.",
+      "Sem conexão: a mudança não foi salva.",
     );
   });
 

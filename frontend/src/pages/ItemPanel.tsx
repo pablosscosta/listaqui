@@ -3,8 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Item } from "../api/items";
 import formStyles from "../components/Form.module.css";
 import TextField from "../components/TextField";
-import { describeError } from "../api/client";
-import { describeItemError, isGone } from "../items/errors";
+import { describeChangeError, describeItemError, isGone } from "../items/errors";
 import { LISTS, otherList } from "../items/lists";
 import { useRemoveItem, useUpdateItem } from "../items/queries";
 import styles from "./ItemPanel.module.css";
@@ -40,7 +39,7 @@ export default function ItemPanel({ item, myId, onFinish, onClose }: ItemPanelPr
   const error = update.error ?? remove.error;
   // A conflict when moving is about the other list, not the "Nome" field the person left alone.
   const { general, fields } =
-    moving && update.error ? describeError(update.error) : describeItemError(error);
+    moving && update.error ? describeChangeError(update.error) : describeItemError(error);
   const busy = update.isPending || remove.isPending;
   const destination = otherList(item.list);
 

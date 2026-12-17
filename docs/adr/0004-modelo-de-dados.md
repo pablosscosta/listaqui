@@ -1,6 +1,6 @@
 # 0004. Modelo de dados: uma casa por usuário e a lista como campo do item
 
-- **Status:** aceita
+- **Status:** aceita; a regra de nome único foi substituída pela [0012](0012-nome-do-item-sem-acento-e-sem-maiusculas.md)
 - **Data:** 2026-12-16
 
 ## Contexto

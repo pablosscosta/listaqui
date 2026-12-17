@@ -13,11 +13,19 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). As cinco funcionalidades do MVP estão prontas: conta com login, casa compartilhada, listas, "Eu compro" → "Comprei" e uso no celular como PWA. O app está no ar; falta a apresentação ([roadmap](docs/ROADMAP.md)).
+**No ar:** https://pablosscosta.pythonanywhere.com
+
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Bruno adiciona Café na lista de urgentes pelo computador; no celular, Ana vê o item, toca em Eu compro e depois em Comprei, e cada passo aparece na tela do Bruno." width="960" />
+</p>
 
 ## Demonstração
 
-No ar em **https://pablosscosta.pythonanywhere.com**: crie uma conta, crie a casa e convide alguém pelo link. Para rodar localmente, siga [Como rodar localmente](#como-rodar-localmente). O deploy está descrito em [`docs/deploy.md`](docs/deploy.md).
+O vídeo acima mostra o "Eu compro" em dois aparelhos: Bruno adiciona "Café" nos urgentes, Ana assume o item no mercado e marca "Comprei", e Bruno acompanha cada passo. Os dados são fictícios (a casa "Apartamento 302", Ana e Bruno). A gravação é feita por script, a partir do app de verdade com um banco temporário ([`docs/demo/`](docs/demo/README.md)); a espera de até 10 s da atualização periódica foi cortada.
+
+Para usar o app, crie uma conta em https://pablosscosta.pythonanywhere.com, crie a casa e convide alguém pelo link. Para rodar localmente, siga [Como rodar localmente](#como-rodar-localmente). O deploy está descrito em [`docs/deploy.md`](docs/deploy.md).
+
+O Listaqui nasceu em 2025 como um MVP e foi reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)).
 
 ## Funcionalidades
 
@@ -127,7 +135,7 @@ Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).
 
 ## Próximos passos
 
-A apresentação do projeto (topo do README, prévia de link, demo e card do portfólio). Detalhes no [roadmap](docs/ROADMAP.md).
+O MVP e o lançamento estão completos. O que ficou para depois (editar sem conexão, notificações, mais de uma casa por pessoa, recuperação de senha, entre outros) está em "Fora do MVP" no [roadmap](docs/ROADMAP.md).
 
 ## Licença
 

@@ -13,11 +13,11 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existem a fundação e a conta com login; as outras funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
+> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existem a fundação, a conta com login, a casa compartilhada e as listas; as outras funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
 
 ## Demonstração
 
-Ainda não há deploy. Para criar uma conta, criar a casa e convidar alguém localmente, siga [Como rodar localmente](#como-rodar-localmente).
+Ainda não há deploy. Para criar uma conta, criar a casa, convidar alguém e montar as listas localmente, siga [Como rodar localmente](#como-rodar-localmente).
 
 ## Funcionalidades
 
@@ -25,10 +25,10 @@ Já pronto:
 - Criar conta com nome, e-mail e senha; entrar e sair. A sessão dura 90 dias e continua depois de recarregar ou fechar o app.
 - Telas Entrar e Criar conta pensadas para o celular, com o erro de cada campo abaixo dele.
 - Casa compartilhada: depois do cadastro, a pessoa cria a casa ou entra numa existente pelo link de convite. A tela da casa mostra os membros e gera um link novo, que invalida o anterior.
+- Listas Urgentes e Mensal em abas com contador: qualquer membro adiciona, edita (nome e observação), move de uma lista para a outra e remove itens, com confirmação antes de remover. Item repetido na mesma lista é avisado ("Café já está na lista."), sem diferenciar maiúsculas nem acentos ("cafe" conta como "Café"), e a regra também vale no banco.
 - API com login obrigatório por padrão (401 sem login), proteção CSRF, limite de 10 tentativas de login por minuto e um formato único de erro em todos os endpoints.
 
 Em construção (MVP, ver [roadmap](docs/ROADMAP.md)):
-- Lista do mês e lista de urgentes.
 - "Eu compro" → "Comprei": todos veem quem vai comprar o quê.
 - PWA para o celular, com a lista visível sem sinal.
 
@@ -107,6 +107,7 @@ O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, teste
 - **Sessão em vez de JWT.** O refresh token do MVP nunca renovava a sessão. Com frontend e API na mesma origem, a sessão do Django resolve o problema com menos código ([ADR 0003](docs/adr/0003-login-por-sessao.md)). O DRF só confere o CSRF de quem já entrou; aqui o login e o cadastro também são conferidos, para outro site não conseguir logar alguém numa conta dele ([spec 0001](docs/specs/0001-conta-e-sessao.md)).
 - **Concorrência garantida no banco.** "Eu compro" vai ser uma atualização condicional: se outra pessoa assumiu o item antes, nada muda e a API responde 409 ([ADR 0005](docs/adr/0005-eu-compro-atomico.md)). O mesmo vale para entrar numa casa: duas requisições ao mesmo tempo não colocam a pessoa em duas casas ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
 - **Isolamento sem revelar o que existe.** Casa de outra pessoa responde 404, igual a uma que não existe; o convite é um token de 128 bits e a consulta tem limite por IP, para não dar para testar tokens em massa ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
+- **Repetido sem acento, garantido no banco.** Quem escreve "cafe" com pressa recebe o aviso de que "Café" já está na lista. O `LOWER` do SQLite não trata acentos, então o item guarda uma chave normalizada (sem acento, em minúsculas) e a restrição única usa essa chave ([ADR 0012](docs/adr/0012-nome-do-item-sem-acento-e-sem-maiusculas.md)).
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).
 
 Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).

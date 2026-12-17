@@ -15,7 +15,7 @@
   - Todos os membros veem as mesmas listas; ninguém de fora da casa vê ou altera os dados dela (testado na API: 404 para dados de outra casa).
   - A tela da casa mostra os membros e permite gerar um novo convite, invalidando o anterior.
 
-- [ ] **3. Lista do mês e lista de urgentes**
+- [x] **3. Lista do mês e lista de urgentes** ([spec 0003](specs/0003-listas.md))
   - Cada casa tem as duas listas desde a criação.
   - Qualquer membro adiciona, edita e remove itens (nome e observação opcional).
   - Dá para mover um item de uma lista para a outra.

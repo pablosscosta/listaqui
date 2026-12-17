@@ -15,3 +15,4 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, as alternati
 | [0009](0009-banco-sqlite.md) | SQLite, com caminho aberto para PostgreSQL |
 | [0010](0010-hospedagem-pythonanywhere.md) | PythonAnywhere gratuito, sempre no ar |
 | [0011](0011-css-proprio-e-identidade-visual.md) | CSS próprio com tokens e identidade "bilhete na geladeira" |
+| [0012](0012-nome-do-item-sem-acento-e-sem-maiusculas.md) | Nome do item comparado sem maiúsculas e sem acentos, por uma chave normalizada |

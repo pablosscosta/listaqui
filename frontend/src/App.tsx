@@ -4,9 +4,9 @@ import { GuestOnly, RequireAuth, RequireHousehold, RequireNoHousehold } from "./
 import { useSession } from "./auth/session";
 import formStyles from "./components/Form.module.css";
 import StatusScreen from "./components/StatusScreen";
-import HomePage from "./pages/HomePage";
 import HouseholdPage from "./pages/HouseholdPage";
 import InvitePage from "./pages/InvitePage";
+import ListsPage from "./pages/ListsPage";
 import LoginPage from "./pages/LoginPage";
 import SignUpPage from "./pages/SignUpPage";
 import WelcomePage from "./pages/WelcomePage";
@@ -47,7 +47,7 @@ export default function App() {
           <Route path="/boas-vindas" element={<WelcomePage />} />
         </Route>
         <Route element={<RequireHousehold />}>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<ListsPage />} />
           <Route path="/casa" element={<HouseholdPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

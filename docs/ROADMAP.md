@@ -33,7 +33,7 @@
   - Ações sem conexão avisam em vez de falhar em silêncio.
 
 ## Lançamento
-- [ ] Deploy no PythonAnywhere com script versionado ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)). Conferir quantos proxies ficam na frente do Django e definir `DJANGO_NUM_PROXIES` (o limite de tentativas de login depende do IP certo).
+- [ ] Deploy no PythonAnywhere com script versionado ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)). Conferir quantos proxies ficam na frente do Django e definir `DJANGO_NUM_PROXIES` (o limite de tentativas de login depende do IP certo). Passo a passo em [`deploy.md`](deploy.md).
 - [ ] Apresentação: topo do README, prévia de link, demo e card do portfólio.
 
 ## Fora do MVP

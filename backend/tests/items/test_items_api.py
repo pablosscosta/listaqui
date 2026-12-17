@@ -4,60 +4,9 @@ from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from households.models import Household
 from items.models import Item, name_key
 from items.services import save_item, update_item
-from tests.conftest import PASSWORD
-
-ITEMS_URL = "/api/items/"
-GONE = "Este item não está mais na lista."
-
-
-def item_url(item: Item) -> str:
-    return f"/api/items/{item.pk}/"
-
-
-def client_for(user: User) -> APIClient:
-    api = APIClient()
-    api.force_login(user)
-    return api
-
-
-def member(email: str, name: str, household: Household | None) -> User:
-    return User.objects.create_user(email, PASSWORD, display_name=name, household=household)
-
-
-@pytest.fixture
-def flores(db: None) -> Household:
-    return Household.objects.create(name="Casa das Flores")
-
-
-@pytest.fixture
-def ana(flores: Household) -> User:
-    return member("ana@exemplo.com", "Ana", flores)
-
-
-@pytest.fixture
-def bia(flores: Household) -> User:
-    return member("bia@exemplo.com", "Bia", flores)
-
-
-@pytest.fixture
-def caio(db: None) -> User:
-    """Lives in another household, which must never see Ana's items."""
-    return member("caio@exemplo.com", "Caio", Household.objects.create(name="Outra Casa"))
-
-
-@pytest.fixture
-def cafe(ana: User) -> Item:
-    return Item.objects.create(
-        household=ana.household, list=Item.List.URGENT, name="Café", created_by=ana
-    )
-
-
-def add(api: APIClient, name: str, list_: str = "urgent", **extra: str):
-    return api.post(ITEMS_URL, {"list": list_, "name": name, **extra}, format="json")
-
+from tests.items.helpers import GONE, ITEMS_URL, add, client_for, item_url, member
 
 # Lists
 

@@ -55,8 +55,9 @@ export function useLogOut() {
     },
     onSuccess: () => {
       queryClient.setQueryData(SESSION_KEY, null);
-      // The household (and its invite) must not stay in memory for whoever logs in next.
+      // The household data must not stay in memory for whoever logs in next.
       queryClient.removeQueries({ queryKey: ["household"] });
+      queryClient.removeQueries({ queryKey: ["items"] });
     },
   });
 }

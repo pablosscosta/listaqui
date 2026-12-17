@@ -32,6 +32,39 @@ def test_frontend_explains_when_not_built(client: Client, tmp_path: Path) -> Non
     assert "npm run build" in response.content.decode()
 
 
+@pytest.mark.parametrize(
+    ("path", "content_type"),
+    [
+        ("/sw.js", "text/javascript; charset=utf-8"),
+        ("/manifest.webmanifest", "application/manifest+json"),
+    ],
+)
+def test_pwa_files_are_served_from_the_site_root(
+    client: Client, tmp_path: Path, path: str, content_type: str
+) -> None:
+    (tmp_path / "index.html").write_text("<div id='root'></div>", encoding="utf-8")
+    (tmp_path / path.lstrip("/")).write_text("conteúdo do build", encoding="utf-8")
+
+    with override_settings(FRONTEND_DIST_DIR=tmp_path):
+        response = client.get(path)
+
+    assert response.status_code == 200
+    assert response["Content-Type"] == content_type
+    assert response["Cache-Control"] == "no-cache"
+    assert response.content.decode() == "conteúdo do build"
+
+
+@pytest.mark.parametrize("path", ["/sw.js", "/manifest.webmanifest"])
+def test_pwa_files_are_not_found_when_not_built(client: Client, tmp_path: Path, path: str) -> None:
+    (tmp_path / "index.html").write_text("<div id='root'></div>", encoding="utf-8")
+
+    with override_settings(FRONTEND_DIST_DIR=tmp_path):
+        response = client.get(path)
+
+    assert response.status_code == 404
+    assert b"<div id='root'>" not in response.content
+
+
 @pytest.mark.parametrize("path", ["/api/nao-existe/", "/admin/nao-existe/"])
 def test_api_and_admin_paths_are_not_swallowed_by_the_frontend(client: Client, path: str) -> None:
     response = client.get(path)

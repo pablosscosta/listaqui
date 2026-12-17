@@ -8,9 +8,12 @@ import AppLayout from "../components/AppLayout";
 import formStyles from "../components/Form.module.css";
 import pageStyles from "../components/Page.module.css";
 import { countLabel, LIST_ORDER, LISTS } from "../items/lists";
-import { useItems } from "../items/queries";
+import { useClearPurchased, useItems } from "../items/queries";
+import { actionErrorText } from "../items/errors";
+import { clearedText, inBuyingOrder, purchasedCount } from "../items/status";
 import AddItemForm from "./AddItemForm";
 import ItemPanel, { type Notice } from "./ItemPanel";
+import ItemRow from "./ItemRow";
 import styles from "./ListsPage.module.css";
 
 const tabId = (list: ListName) => `tab-${list}`;
@@ -20,6 +23,7 @@ const panelId = (list: ListName) => `panel-${list}`;
 export default function ListsPage() {
   const member = useCurrentMember();
   const items = useItems();
+  const clear = useClearPurchased();
   const [list, setList] = useState<ListName>("urgent");
   const [selected, setSelected] = useState<Item | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -41,7 +45,11 @@ export default function ListsPage() {
   }
 
   const byList = (name: ListName) => (items.data ?? []).filter((item) => item.list === name);
-  const visible = byList(list);
+  const toBuy = (name: ListName) => byList(name).filter((item) => item.status !== "purchased");
+  const visible = inBuyingOrder(byList(list));
+  const purchased = purchasedCount(visible);
+  // The panel shows the item as last read, so a claim made by someone else appears in it too.
+  const current = selected && (items.data?.find((item) => item.id === selected.id) ?? selected);
 
   function openTab(next: ListName) {
     setList(next);
@@ -63,6 +71,14 @@ export default function ListsPage() {
     setSelected(item);
   }
 
+  function clearPurchased() {
+    setNotice(null);
+    clear.mutate(list, {
+      onSuccess: (removed) => setNotice({ kind: "success", text: clearedText(removed) }),
+      onError: (error) => setNotice({ kind: "alert", text: actionErrorText(error) }),
+    });
+  }
+
   return (
     <AppLayout>
       <div className={styles.heading}>
@@ -74,7 +90,7 @@ export default function ListsPage() {
 
       <div className={styles.tabs} role="tablist" aria-label="Listas" onKeyDown={handleTabKey}>
         {LIST_ORDER.map((name) => {
-          const count = byList(name).length;
+          const count = toBuy(name).length; // What is still to buy.
           const isOpen = name === list;
           return (
             <button
@@ -145,21 +161,33 @@ export default function ListsPage() {
         {visible.length > 0 && (
           <ul className={styles.items}>
             {visible.map((item) => (
-              <li key={item.id}>
-                <button className={styles.item} type="button" onClick={() => openItem(item)}>
-                  <span className={styles.name}>{item.name}</span>
-                  {item.note && <span className={styles.note}>{item.note}</span>}
-                </button>
-              </li>
+              <ItemRow
+                key={item.id}
+                item={item}
+                myId={member.id}
+                onOpen={openItem}
+                onNotice={setNotice}
+              />
             ))}
           </ul>
         )}
+        {purchased > 0 && (
+          <button
+            className={`${formStyles.secondaryButton} ${styles.clear}`}
+            type="button"
+            onClick={clearPurchased}
+            disabled={clear.isPending}
+          >
+            Limpar comprados ({purchased})
+          </button>
+        )}
       </section>
 
-      {selected && (
+      {current && (
         <ItemPanel
-          key={selected.id}
-          item={selected}
+          key={current.id}
+          item={current}
+          myId={member.id}
           onFinish={finishItem}
           onClose={() => setSelected(null)}
         />

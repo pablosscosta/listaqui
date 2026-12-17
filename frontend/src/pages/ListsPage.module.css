@@ -81,10 +81,19 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* The row button and the action sit side by side; on a narrow screen the action goes below. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .item {
   display: flex;
+  flex: 1 1 9rem;
   flex-direction: column;
-  width: 100%;
+  gap: var(--space-1);
+  min-width: 0;
   min-height: var(--tap-target);
   padding: var(--space-3) var(--space-4);
   border: 0;
@@ -99,6 +108,26 @@
 .name {
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.purchasedName {
+  composes: name;
+  color: var(--color-graphite);
+  text-decoration: line-through;
+}
+
+.action {
+  margin: var(--space-2) var(--space-3) var(--space-2) auto;
+  white-space: nowrap;
+}
+
+/* White on leaf: 6.4:1. */
+.purchase {
+  background: var(--color-leaf);
+}
+
+.clear {
+  align-self: flex-start;
 }
 
 .note {

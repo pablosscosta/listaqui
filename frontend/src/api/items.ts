@@ -63,3 +63,27 @@ export function updateItem(id: number, changes: ItemChanges): Promise<Item> {
 export function removeItem(id: number): Promise<void> {
   return apiRequest<void>(`${ITEMS_PATH}${id}/`, { method: "DELETE" });
 }
+
+/** "Eu compro": answers 409 with who already has the item (ADR 0005). */
+export function claimItem(id: number): Promise<Item> {
+  return apiRequest<Item>(`${ITEMS_PATH}${id}/claim/`, { method: "PUT" });
+}
+
+/** "Desistir": only whoever claimed the item; it goes back to pending. */
+export function unclaimItem(id: number): Promise<Item> {
+  return apiRequest<Item>(`${ITEMS_PATH}${id}/claim/`, { method: "DELETE" });
+}
+
+/** "Comprei": only whoever claimed the item. */
+export function purchaseItem(id: number): Promise<Item> {
+  return apiRequest<Item>(`${ITEMS_PATH}${id}/purchase/`, { method: "PUT" });
+}
+
+/** "Limpar comprados" of one list; answers how many items left it. */
+export async function clearPurchased(list: ListName): Promise<number> {
+  const { removed } = await apiRequest<{ removed: number }>(
+    `${ITEMS_PATH}purchased/?list=${list}`,
+    { method: "DELETE" },
+  );
+  return removed;
+}

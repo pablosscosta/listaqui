@@ -8,6 +8,7 @@ venv/
 .coverage
 htmlcov/
 backend/staticfiles/
+backend/backups/
 
 # Dados e segredos locais
 *.sqlite3
@@ -16,6 +17,7 @@ backend/staticfiles/
 # Node
 node_modules/
 frontend/dist/
+frontend/.dist-*/
 frontend/coverage/
 
 # Editores e sistema

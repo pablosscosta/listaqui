@@ -120,11 +120,14 @@ O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, teste
 - **Saber quando a lista é antiga.** A resposta guardada pelo service worker parece uma resposta normal, e o `navigator.onLine` diz "online" quando o celular tem sinal mas os dados não passam. Por isso o service worker marca a cópia com um cabeçalho, e é ele que mostra o aviso. O TanStack Query também foi configurado para não pausar as requisições quando o navegador se diz offline: por padrão, uma ação ficaria "Adicionando…" em silêncio e iria sozinha muito depois ([spec 0005](docs/specs/0005-uso-no-celular.md)).
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).
 
+- **O IP certo atrás do proxy.** No PythonAnywhere, o `REMOTE_ADDR` é o balanceador de carga e só o último item do `X-Forwarded-For` é confiável. Com `NUM_PROXIES=1`, o limite de tentativas de login segue o IP real de cada pessoa: com 0, uma pessoa bloquearia todas; com 2, um cabeçalho forjado zeraria a contagem ([deploy](docs/deploy.md#django_num_proxies1)).
+- **Build no CI, não no servidor.** O plano gratuito tem 512 MiB de disco e não tem Node. O GitHub Actions compila o frontend e o publica numa branch; o script de deploy só aceita o build feito do mesmo código que vai publicar ([ADR 0013](docs/adr/0013-build-do-frontend-no-ci.md)).
+
 Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).
 
 ## Próximos passos
 
-Deploy no PythonAnywhere e a apresentação do projeto. Detalhes no [roadmap](docs/ROADMAP.md).
+Deploy no PythonAnywhere (passo a passo em [`docs/deploy.md`](docs/deploy.md)) e a apresentação do projeto. Detalhes no [roadmap](docs/ROADMAP.md).
 
 ## Licença
 

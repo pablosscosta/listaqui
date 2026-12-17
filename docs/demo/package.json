@@ -1,0 +1,15 @@
+{
+  "name": "listaqui-demo",
+  "private": true,
+  "description": "Records the demo video and the link preview image from the real app with fictitious data (dev-only tool).",
+  "type": "module",
+  "scripts": {
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.60.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

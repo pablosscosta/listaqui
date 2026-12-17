@@ -1,5 +1,6 @@
 import pytest
 from django.conf import settings
+from django.test import override_settings
 from rest_framework.test import APIClient
 
 from accounts.models import User
@@ -300,6 +301,34 @@ def test_a_forged_x_forwarded_for_does_not_reset_the_limit(api: APIClient, ana: 
     )
 
     assert response.status_code == 429
+
+
+def log_in_through_pythonanywhere(api: APIClient, client_ip: str, forged_ip: str):
+    """PythonAnywhere's load balancer appends the address it received the request from to the
+    X-Forwarded-For sent by the client and puts its own address in REMOTE_ADDR."""
+    return api.post(
+        SESSION_URL,
+        {"email": "ana@exemplo.com", "password": "senha-errada-99"},
+        format="json",
+        HTTP_X_FORWARDED_FOR=f"{forged_ip}, {client_ip}",
+        REMOTE_ADDR="10.0.0.1",
+    )
+
+
+@pytest.mark.django_db
+def test_behind_one_proxy_the_limit_follows_the_ip_added_by_the_proxy(
+    api: APIClient, ana: User
+) -> None:
+    rest_framework = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+    with override_settings(REST_FRAMEWORK=rest_framework):
+        for attempt in range(10):
+            log_in_through_pythonanywhere(api, "203.0.113.7", forged_ip=f"198.51.100.{attempt}")
+
+        blocked = log_in_through_pythonanywhere(api, "203.0.113.7", forged_ip="198.51.100.99")
+        other_person = log_in_through_pythonanywhere(api, "203.0.113.8", forged_ip="198.51.100.1")
+
+    assert blocked.status_code == 429
+    assert other_person.status_code == 400
 
 
 @pytest.mark.django_db

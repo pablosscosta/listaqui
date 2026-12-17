@@ -44,6 +44,8 @@ export default defineConfig({
       injectManifest: {
         // woff2 is enough: every browser that runs a service worker reads it.
         globPatterns: ["**/*.{js,css,html,woff2,png,svg}"],
+        // Only link previews read this image; the app never shows it, so phones do not download it.
+        globIgnores: ["static/og-image.png"],
       },
     }),
   ],

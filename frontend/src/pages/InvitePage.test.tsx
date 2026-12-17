@@ -47,7 +47,7 @@ describe("InvitePage", () => {
     expect(await screen.findByText("Você vai entrar como Bia.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Entrar na casa" }));
 
-    expect(await screen.findByRole("link", { name: "Membros e convite" })).toBeInTheDocument();
+    expect(await screen.findByRole("tablist", { name: "Listas" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Casa das Flores");
   });
 
@@ -112,7 +112,7 @@ describe("InvitePage", () => {
     expect(screen.queryByRole("button", { name: "Entrar na casa" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Ir para minha casa" }));
 
-    expect(await screen.findByRole("link", { name: "Membros e convite" })).toBeInTheDocument();
+    expect(await screen.findByRole("tablist", { name: "Listas" })).toBeInTheDocument();
   });
 
   it("tells a member opening the invite of their own household", async () => {

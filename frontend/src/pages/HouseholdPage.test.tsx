@@ -157,6 +157,6 @@ describe("HouseholdPage", () => {
 
     await userEvent.click(await screen.findByRole("link", { name: "Voltar" }));
 
-    expect(await screen.findByRole("link", { name: "Membros e convite" })).toBeInTheDocument();
+    expect(await screen.findByRole("tablist", { name: "Listas" })).toBeInTheDocument();
   });
 });

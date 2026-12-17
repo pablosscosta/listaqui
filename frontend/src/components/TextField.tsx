@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent } from "react";
+import { useId, type ChangeEvent, type Ref } from "react";
 
 import styles from "./Form.module.css";
 
@@ -12,6 +12,8 @@ type TextFieldProps = {
   hint?: string;
   errors?: string[];
   maxLength?: number;
+  required?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
 };
 
 /** Labelled input; hint and errors are announced together with the field. */
@@ -25,6 +27,8 @@ export default function TextField({
   hint,
   errors = [],
   maxLength,
+  required = true,
+  inputRef,
 }: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -43,6 +47,7 @@ export default function TextField({
         </p>
       )}
       <input
+        ref={inputRef}
         id={id}
         className={styles.input}
         name={name}
@@ -51,7 +56,7 @@ export default function TextField({
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
         autoComplete={autoComplete}
         maxLength={maxLength}
-        required
+        required={required}
         aria-invalid={hasErrors || undefined}
         aria-describedby={describedBy || undefined}
       />

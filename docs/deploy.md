@@ -1,6 +1,6 @@
 # Deploy no PythonAnywhere
 
-O Listaqui roda num app web gratuito do PythonAnywhere ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)): o Django serve a API e o frontend compilado no mesmo endereço, `https://<usuario>.pythonanywhere.com`. O frontend é compilado no GitHub Actions e chega ao servidor pela branch `frontend-dist` ([ADR 0013](adr/0013-build-do-frontend-no-ci.md)). Cada atualização é um comando no console: `~/listaqui/deploy/deploy.sh`.
+O Listaqui roda num app web gratuito do PythonAnywhere ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)): o Django serve a API e o frontend compilado no mesmo endereço, `https://<usuario>.pythonanywhere.com`. O frontend é compilado no GitHub Actions e chega ao servidor pela branch `frontend-dist` ([ADR 0013](adr/0013-build-do-frontend-no-ci.md)). Cada atualização é um comando no console: `bash ~/listaqui/deploy/deploy.sh`.
 
 ## O que o plano gratuito oferece
 
@@ -21,6 +21,8 @@ Conferido na documentação do PythonAnywhere em 17/12/2026 (páginas de preços
 | HTTPS | Automático em `*.pythonanywhere.com`, com a opção **Force HTTPS** | Ver [HTTPS](#https). |
 
 ## Primeira vez
+
+Os comandos desta página rodam no console **Bash** do PythonAnywhere (aba **Consoles**), no navegador, não no seu computador. Em todos os passos, troque `usuario` pelo seu nome de usuário no PythonAnywhere, inclusive no arquivo WSGI.
 
 ### Sua vez: preparar a conta e o código
 
@@ -87,7 +89,7 @@ from config.wsgi import application  # noqa: E402,F401
 No console Bash:
 
 ```bash
-~/listaqui/deploy/deploy.sh
+bash ~/listaqui/deploy/deploy.sh
 ```
 
 Para ter acesso ao `/admin/`, crie um superusuário:
@@ -103,7 +105,7 @@ Depois confira o [checklist após o deploy](#checklist-após-o-deploy).
 Depois do merge na `main`, se o merge mudou o frontend, espere o workflow **Frontend** terminar no GitHub. Então, no console Bash do PythonAnywhere:
 
 ```bash
-~/listaqui/deploy/deploy.sh
+bash ~/listaqui/deploy/deploy.sh
 ```
 
 O script ([`deploy/deploy.sh`](../deploy/deploy.sh)), em ordem:
@@ -157,13 +159,13 @@ Sua vez, no celular e no computador:
 1. Abra `https://usuario.pythonanywhere.com`, crie uma conta, crie a casa e adicione um item.
 2. No Chrome do computador, em **DevTools → Application → Service workers**, o `sw.js` aparece ativo com escopo `https://usuario.pythonanywhere.com/`.
 3. No celular, instale o app (no Android, **Instalar app**; no iPhone, **Adicionar à Tela de Início**), abra a lista, ative o modo avião e abra de novo: a lista aparece com "Sem conexão: mostrando a última versão."
-4. Confira o limite de tentativas com o IP certo. No terminal do **seu computador** (não no PythonAnywhere), rode o bloco abaixo, que tenta entrar 11 vezes com senha errada, cada vez com um `X-Forwarded-For` forjado diferente:
+4. Confira o limite de tentativas com o IP certo. No terminal do **seu computador** (não no PythonAnywhere), rode o bloco abaixo. Ele faz 10 tentativas de login com senha errada ao mesmo tempo, cada uma com um `X-Forwarded-For` forjado diferente, e depois uma 11ª. As 10 saem juntas porque o limite conta por minuto: em sequência, numa conexão lenta, elas podem passar de um minuto e a contagem recomeça.
 
 ```bash
-SITE=https://usuario.pythonanywhere.com; JAR=$(mktemp); curl -s -c "$JAR" -o /dev/null "$SITE/api/session/"; TOKEN=$(awk '$6 == "csrftoken" {print $7}' "$JAR"); for i in $(seq 1 11); do curl -s -o /dev/null -w '%{http_code} ' -b "$JAR" -X POST "$SITE/api/session/" -H "Content-Type: application/json" -H "X-CSRFToken: $TOKEN" -H "Referer: $SITE/" -H "Origin: $SITE" -H "X-Forwarded-For: 198.51.100.$i" -d '{"email": "ninguem@exemplo.com", "password": "senha-errada"}'; done; echo
+SITE=https://usuario.pythonanywhere.com; JAR=$(mktemp); curl -s -c "$JAR" -o /dev/null "$SITE/api/session/"; TOKEN=$(awk '$6 == "csrftoken" {print $7}' "$JAR"); attempt() { curl -s -o /dev/null -w '%{http_code} ' -b "$JAR" -X POST "$SITE/api/session/" -H "Content-Type: application/json" -H "X-CSRFToken: $TOKEN" -H "Referer: $SITE/" -H "Origin: $SITE" -H "X-Forwarded-For: 198.51.100.$1" -d '{"email": "ninguem@exemplo.com", "password": "senha-errada"}'; }; for i in $(seq 1 10); do attempt "$i" & done; wait; attempt 11; echo
 ```
 
-   O esperado é `400` dez vezes e `429` na última: o cabeçalho forjado não zerou a contagem. Logo depois, tente entrar com senha errada pelo celular **no 4G** (outra rede): deve aparecer o erro de senha, não "Muitas tentativas". Os dois resultados juntos confirmam que o limite segue o IP real de cada pessoa.
+   O esperado é `400` dez vezes, em qualquer ordem, e `429` na última: o cabeçalho forjado não zerou a contagem. Se aparecer algum `429` entre os dez, é de um teste anterior ainda dentro do minuto. Em seguida, em até 1 minuto, tente entrar com senha errada pelo celular **no 4G** (outra rede): deve aparecer o erro de senha, não "Muitas tentativas". Os dois resultados juntos confirmam que o limite segue o IP real de cada pessoa. Conferido em 17/12/2026, no primeiro deploy.
 
 ## Rotina
 
@@ -174,11 +176,14 @@ SITE=https://usuario.pythonanywhere.com; JAR=$(mktemp); curl -s -c "$JAR" -o /de
 
 ## Se algo der errado
 
+A causa de um erro 500 aparece no log de erros do app (`tail -40 /var/log/usuario.pythonanywhere.com.error.log` no console, ou **Web → Log files**). O script mostra esse comando quando o site não responde.
+
 | Sintoma | Causa provável |
 |---|---|
 | "a branch frontend-dist ainda não tem o build do frontend da main" | O workflow Frontend ainda está rodando ou falhou. Veja a aba **Actions**. |
 | "há mudanças locais no repositório" | Algum arquivo versionado foi editado no servidor. `git -C ~/listaqui status` mostra qual. |
 | A página mostra "Frontend não compilado" | O `frontend/dist` não existe; rode o deploy de novo. |
+| Erro 500 em todas as páginas e `No module named 'config'` no log de erros | O caminho no `sys.path.insert` do arquivo WSGI não é `/home/usuario/listaqui/backend` (por exemplo, ficou `usuario` no lugar do seu nome). |
 | `400 Bad Request` em todas as páginas | `DJANGO_ALLOWED_HOSTS` não tem `usuario.pythonanywhere.com`. |
 | Login responde 403 (CSRF) | `DJANGO_CSRF_TRUSTED_ORIGINS` sem o `https://` ou com outro endereço. |
 | "não redireciona para HTTPS" no fim do deploy | **Force HTTPS** desligado na aba **Web**. |

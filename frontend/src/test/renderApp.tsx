@@ -1,10 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 
 import App from "../App";
+import { createQueryClient } from "../queryClient";
 
 export const HOUSE = { id: 7, name: "Casa das Flores" };
 
@@ -59,7 +60,7 @@ export function mockApi(routes: Record<string, Handler>) {
 }
 
 export function renderWithProviders(ui: ReactElement, path = "/") {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = createQueryClient({ queries: { retry: false } });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>

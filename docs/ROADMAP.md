@@ -27,7 +27,7 @@
   - Quem assumiu pode desistir (volta a pendente) ou marcar "Comprei" (fica riscado até "Limpar comprados").
   - A lista se atualiza ao abrir o app, ao voltar para ele e a cada 10 s com ele aberto.
 
-- [ ] **5. Uso no celular (PWA)** ([ADR 0007](adr/0007-pwa-com-leitura-offline.md))
+- [x] **5. Uso no celular (PWA)** ([ADR 0007](adr/0007-pwa-com-leitura-offline.md), [spec 0005](specs/0005-uso-no-celular.md))
   - Instalável na tela inicial; layout pensado primeiro para o celular.
   - Sem sinal, a lista aparece na última versão carregada, com o aviso "Sem conexão: mostrando a última versão".
   - Ações sem conexão avisam em vez de falhar em silêncio.

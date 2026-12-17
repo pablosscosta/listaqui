@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router";
 
-import { describeError } from "../api/client";
+import { describeError, NetworkError } from "../api/client";
 import type { Item, ListName } from "../api/items";
 import { useCurrentMember } from "../auth/session";
 import AppLayout from "../components/AppLayout";
@@ -15,6 +15,8 @@ import AddItemForm from "./AddItemForm";
 import ItemPanel, { type Notice } from "./ItemPanel";
 import ItemRow from "./ItemRow";
 import styles from "./ListsPage.module.css";
+
+export const OFFLINE_NOTICE = "Sem conexão: mostrando a última versão.";
 
 const tabId = (list: ListName) => `tab-${list}`;
 const panelId = (list: ListName) => `panel-${list}`;
@@ -44,12 +46,17 @@ export default function ListsPage() {
     focusNoticeOnClose.current = next !== null;
   }
 
-  const byList = (name: ListName) => (items.data ?? []).filter((item) => item.list === name);
+  const allItems = items.data?.items;
+  // The list on screen may be old: it is the service worker's copy, or the last read before the
+  // signal dropped (no service worker yet). Either way, it stays on screen with the notice.
+  const offline =
+    items.data !== undefined && (items.data.fromCache || items.error instanceof NetworkError);
+  const byList = (name: ListName) => (allItems ?? []).filter((item) => item.list === name);
   const toBuy = (name: ListName) => byList(name).filter((item) => item.status !== "purchased");
   const visible = inBuyingOrder(byList(list));
   const purchased = purchasedCount(visible);
   // The panel shows the item as last read, so a claim made by someone else appears in it too.
-  const current = selected && (items.data?.find((item) => item.id === selected.id) ?? selected);
+  const current = selected && (allItems?.find((item) => item.id === selected.id) ?? selected);
 
   function openTab(next: ListName) {
     setList(next);
@@ -88,6 +95,11 @@ export default function ListsPage() {
         </Link>
       </div>
 
+      {/* Always in the page, so screen readers announce the text when it appears. */}
+      <p className={formStyles.alert} role="status">
+        {offline ? OFFLINE_NOTICE : ""}
+      </p>
+
       <div className={styles.tabs} role="tablist" aria-label="Listas" onKeyDown={handleTabKey}>
         {LIST_ORDER.map((name) => {
           const count = toBuy(name).length; // What is still to buy.
@@ -105,7 +117,7 @@ export default function ListsPage() {
               onClick={() => openTab(name)}
             >
               {LISTS[name].title}
-              {items.data && (
+              {allItems && (
                 <>
                   <span className={styles.count} aria-hidden="true">
                     {count}
@@ -140,7 +152,7 @@ export default function ListsPage() {
             Carregando as listas…
           </p>
         )}
-        {items.isError && (
+        {items.isError && !offline && (
           <>
             <p className={formStyles.alert} role="alert">
               Não deu para carregar as listas. {describeError(items.error).general}
@@ -155,9 +167,7 @@ export default function ListsPage() {
             </button>
           </>
         )}
-        {items.data && visible.length === 0 && (
-          <p className={pageStyles.text}>{LISTS[list].empty}</p>
-        )}
+        {allItems && visible.length === 0 && <p className={pageStyles.text}>{LISTS[list].empty}</p>}
         {visible.length > 0 && (
           <ul className={styles.items}>
             {visible.map((item) => (

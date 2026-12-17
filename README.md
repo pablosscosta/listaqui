@@ -13,7 +13,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). Por enquanto existem a fundação, a conta com login, a casa compartilhada, as listas e o "Eu compro" → "Comprei"; as outras funcionalidades voltam uma a uma pelo [roadmap](docs/ROADMAP.md).
+> **Em reconstrução.** O Listaqui nasceu em 2025 como um MVP e está sendo reconstruído do zero, com testes, CI e decisões documentadas ([ADR 0001](docs/adr/0001-reescrita-no-mesmo-repositorio.md)). As cinco funcionalidades do MVP estão prontas: conta com login, casa compartilhada, listas, "Eu compro" → "Comprei" e uso no celular como PWA. Faltam o deploy e a apresentação ([roadmap](docs/ROADMAP.md)).
 
 ## Demonstração
 
@@ -27,10 +27,18 @@ Já pronto:
 - Casa compartilhada: depois do cadastro, a pessoa cria a casa ou entra numa existente pelo link de convite. A tela da casa mostra os membros e gera um link novo, que invalida o anterior.
 - Listas Urgentes e Mensal em abas com contador: qualquer membro adiciona, edita (nome e observação), move de uma lista para a outra e remove itens, com confirmação antes de remover. Item repetido na mesma lista é avisado ("Café já está na lista."), sem diferenciar maiúsculas nem acentos ("cafe" conta como "Café"), e a regra também vale no banco.
 - "Eu compro" → "Comprei": cada item mostra por escrito quem vai comprar ("Ana vai comprar") ou quem comprou (nome riscado e "Ana comprou"). Só uma pessoa assume cada item; quem tenta depois recebe "Ana já ficou com esse item." Só quem assumiu desiste ou marca "Comprei", e "Limpar comprados" tira os comprados da lista. A lista se atualiza a cada 10 s com o app aberto e ao voltar para ele.
+- Uso no celular (PWA): o app pode ser instalado na tela inicial e, sem sinal, mostra a lista na última versão carregada, com o aviso "Sem conexão: mostrando a última versão." Uma ação tentada sem sinal avisa "Sem conexão: a mudança não foi salva." em vez de ficar carregando ([spec 0005](docs/specs/0005-uso-no-celular.md)).
 - API com login obrigatório por padrão (401 sem login), proteção CSRF, limite de 10 tentativas de login por minuto e um formato único de erro em todos os endpoints.
 
-Em construção (MVP, ver [roadmap](docs/ROADMAP.md)):
-- PWA para o celular, com a lista visível sem sinal.
+### Sem conexão: o que dá e o que não dá
+Sem sinal, o app **lê** a lista; ele não funciona por inteiro:
+- só leitura: adicionar, "Eu compro" e as outras ações pedem conexão (editar sem sinal fica para depois do MVP, [ADR 0007](docs/adr/0007-pwa-com-leitura-offline.md));
+- só a lista: a tela "Casa" pede conexão;
+- é a última versão lida **naquele aparelho**: o que outro membro fez depois da queda do sinal não aparece;
+- a lista precisa ter sido aberta com conexão antes; sair ou entrar na conta apaga a cópia guardada;
+- o navegador pode apagar a cópia com pouco espaço no aparelho.
+
+A instalação segue o padrão PWA: Chrome, Edge e Samsung Internet oferecem "Instalar app"; no iPhone, é "Adicionar à Tela de Início" no Safari.
 
 ## Tecnologias
 
@@ -40,6 +48,7 @@ Em construção (MVP, ver [roadmap](docs/ROADMAP.md)):
 | Login | Sessão do Django com CSRF | Mesma origem da API, sem a complexidade de JWT ([ADR 0003](docs/adr/0003-login-por-sessao.md)) |
 | Banco | SQLite | Uma casa por instalação; troca para PostgreSQL só pela `DATABASE_URL` ([ADR 0009](docs/adr/0009-banco-sqlite.md)) |
 | Frontend | React 19, TypeScript strict, Vite | Tipagem rígida e build rápido |
+| PWA | vite-plugin-pwa (Workbox) | Service worker com o app em cache e a lista em "rede primeiro, cache se falhar" ([ADR 0007](docs/adr/0007-pwa-com-leitura-offline.md)) |
 | Estilo | CSS Modules com tokens, Atkinson Hyperlegible | Identidade própria e leitura fácil no celular ([ADR 0011](docs/adr/0011-css-proprio-e-identidade-visual.md)) |
 | Qualidade | pytest, Ruff, Vitest, Testing Library, ESLint, Prettier | Cobertura mínima de 70% nos dois lados, no CI |
 
@@ -85,7 +94,7 @@ npm ci
 npm run dev
 ```
 
-Abra http://localhost:5173. Para testar o build servido pelo Django, rode `npm run build` e abra http://localhost:8000.
+Abra http://localhost:5173. Para testar o build servido pelo Django, rode `npm run build` e abra http://localhost:8000. O service worker (instalação e uso sem sinal) só existe no build: teste em http://localhost:8000, numa janela normal do Chrome (a anônima não instala apps), com DevTools → Application e Network → Offline.
 
 As variáveis de ambiente estão documentadas em [`backend/.env.example`](backend/.env.example).
 
@@ -96,8 +105,8 @@ cd backend && .venv/bin/pytest            # testes + cobertura (falha abaixo de 
 cd frontend && npm run coverage           # testes + cobertura (falha abaixo de 70%)
 ```
 
-- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), casa (criar, entrar por convite, uma casa por pessoa, 404 para dados de outra casa, convite novo invalida o anterior, limite de 20 consultas de convite por minuto), usuário por e-mail, formato único de erro, entrega do frontend compilado, leitura das variáveis de ambiente e "Eu compro", "Desistir", "Comprei" e "Limpar comprados" (409 para o segundo a assumir, só quem assumiu desiste ou compra, 404 para item de outra casa, conta apagada devolve os itens assumidos a pendente).
-- **Frontend:** telas Entrar, Criar conta, Boas-vindas, Convite e Casa (erros por campo, envio, sem conexão, copiar e compartilhar o convite), redirecionamento de quem não entrou ou ainda não tem casa, sair (inclusive com a sessão já encerrada) o cliente da API (token CSRF e respostas inesperadas) e as ações de compra na lista e no painel (conflito, sem conexão, foco depois da ação e atualização a cada 10 s sem perder o que foi digitado).
+- **Backend:** cadastro (e-mail repetido, senha fraca, campos inválidos), login e logout, sessão de 90 dias, 401 sem login, 403 sem CSRF, limite de tentativas (inclusive com `X-Forwarded-For` falso), casa (criar, entrar por convite, uma casa por pessoa, 404 para dados de outra casa, convite novo invalida o anterior, limite de 20 consultas de convite por minuto), usuário por e-mail, formato único de erro, entrega do frontend compilado (inclusive `sw.js` e `manifest.webmanifest` na raiz), leitura das variáveis de ambiente e "Eu compro", "Desistir", "Comprei" e "Limpar comprados" (409 para o segundo a assumir, só quem assumiu desiste ou compra, 404 para item de outra casa, conta apagada devolve os itens assumidos a pendente).
+- **Frontend:** telas Entrar, Criar conta, Boas-vindas, Convite e Casa (erros por campo, envio, sem conexão, copiar e compartilhar o convite), redirecionamento de quem não entrou ou ainda não tem casa, sair (inclusive com a sessão já encerrada) o cliente da API (token CSRF e respostas inesperadas) e as ações de compra na lista e no painel (conflito, sem conexão, foco depois da ação e atualização a cada 10 s sem perder o que foi digitado) e o uso sem sinal (lista da cópia com o aviso, aviso some quando o sinal volta, ações que avisam em vez de ficar paradas, cópia apagada ao sair, ao entrar e quando a sessão acaba).
 
 O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, testes com cobertura e, no frontend, o build com checagem de tipos. Cada lado roda em push na `main` e em pull requests que alteram a pasta dele.
 
@@ -108,13 +117,14 @@ O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, teste
 - **Concorrência garantida no banco.** "Eu compro" é uma atualização condicional (`UPDATE ... WHERE status = 'pending'`): se outra pessoa assumiu o item antes, nada muda e a API responde 409 com o nome dela ([ADR 0005](docs/adr/0005-eu-compro-atomico.md), [spec 0004](docs/specs/0004-eu-compro.md)). O mesmo vale para entrar numa casa: duas requisições ao mesmo tempo não colocam a pessoa em duas casas ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
 - **Isolamento sem revelar o que existe.** Casa de outra pessoa responde 404, igual a uma que não existe; o convite é um token de 128 bits e a consulta tem limite por IP, para não dar para testar tokens em massa ([spec 0002](docs/specs/0002-casa-compartilhada.md)).
 - **Repetido sem acento, garantido no banco.** Quem escreve "cafe" com pressa recebe o aviso de que "Café" já está na lista. O `LOWER` do SQLite não trata acentos, então o item guarda uma chave normalizada (sem acento, em minúsculas) e a restrição única usa essa chave ([ADR 0012](docs/adr/0012-nome-do-item-sem-acento-e-sem-maiusculas.md)).
+- **Saber quando a lista é antiga.** A resposta guardada pelo service worker parece uma resposta normal, e o `navigator.onLine` diz "online" quando o celular tem sinal mas os dados não passam. Por isso o service worker marca a cópia com um cabeçalho, e é ele que mostra o aviso. O TanStack Query também foi configurado para não pausar as requisições quando o navegador se diz offline: por padrão, uma ação ficaria "Adicionando…" em silêncio e iria sozinha muito depois ([spec 0005](docs/specs/0005-uso-no-celular.md)).
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).
 
 Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).
 
 ## Próximos passos
 
-As cinco funcionalidades do MVP, depois o deploy. Detalhes e critérios de aceite no [roadmap](docs/ROADMAP.md).
+Deploy no PythonAnywhere e a apresentação do projeto. Detalhes no [roadmap](docs/ROADMAP.md).
 
 ## Licença
 

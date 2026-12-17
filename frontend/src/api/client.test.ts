@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, apiRequest, describeError, NetworkError, readCookie } from "./client";
+import { ApiError, apiRead, apiRequest, describeError, NetworkError, readCookie } from "./client";
 
 describe("readCookie", () => {
   afterEach(() => {
@@ -70,6 +70,26 @@ describe("apiRequest", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
 
     await expect(apiRequest("/api/x/")).rejects.toBeInstanceOf(NetworkError);
+  });
+});
+
+describe("apiRead", () => {
+  const answer = (headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", ...headers },
+    });
+
+  it("says when the answer is the service worker's copy", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer({ "X-Listaqui-From-Cache": "1" })));
+
+    await expect(apiRead("/api/items/")).resolves.toEqual({ data: { ok: true }, fromCache: true });
+  });
+
+  it("says when the answer came from the network", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer()));
+
+    await expect(apiRead("/api/items/")).resolves.toEqual({ data: { ok: true }, fromCache: false });
   });
 });
 

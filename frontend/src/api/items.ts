@@ -1,4 +1,4 @@
-import { apiRequest } from "./client";
+import { apiRead, apiRequest } from "./client";
 import type { Member } from "./households";
 
 export type ListName = "urgent" | "monthly";
@@ -25,17 +25,27 @@ type Page<T> = {
   results: T[];
 };
 
+type ApiReadPage = { data: Page<Item>; fromCache: boolean };
+
 const ITEMS_PATH = "/api/items/";
+
+/** The list as last read, and whether it is the copy kept for when there is no signal. */
+export type ItemsSnapshot = {
+  items: Item[];
+  fromCache: boolean;
+};
 
 /**
  * Every item of the household: follows the pages until the last one. An item added between two
  * page reads pushes the others down and one may come twice, so repeated ids are dropped.
  */
-export async function fetchItems(): Promise<Item[]> {
+export async function fetchItems(): Promise<ItemsSnapshot> {
   const items = new Map<number, Item>();
+  let fromCache = false;
   let path: string | null = ITEMS_PATH;
   while (path) {
-    const page: Page<Item> = await apiRequest<Page<Item>>(path);
+    const { data: page, fromCache: pageFromCache }: ApiReadPage = await apiRead<Page<Item>>(path);
+    fromCache ||= pageFromCache;
     for (const item of page.results) {
       if (!items.has(item.id)) {
         items.set(item.id, item);
@@ -43,7 +53,7 @@ export async function fetchItems(): Promise<Item[]> {
     }
     path = page.next && toPath(page.next);
   }
-  return [...items.values()];
+  return { items: [...items.values()], fromCache };
 }
 
 /** DRF answers `next` as an absolute URL; the request stays on the app's own origin. */

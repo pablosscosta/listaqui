@@ -1,3 +1,5 @@
+import { cameFromCache } from "../pwa/apiCache";
+
 export type FieldErrors = Record<string, string[]>;
 
 /** Error answered by the API in the standard format: {"error": {code, message, details}}. */
@@ -38,6 +40,17 @@ type RequestOptions = {
 };
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return (await send<T>(path, options)).data;
+}
+
+/** A read that also says whether the answer is the service worker's copy (spec 0005). */
+export type ApiRead<T> = { data: T; fromCache: boolean };
+
+export function apiRead<T>(path: string): Promise<ApiRead<T>> {
+  return send<T>(path, {});
+}
+
+async function send<T>(path: string, options: RequestOptions): Promise<ApiRead<T>> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) {
@@ -63,8 +76,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new NetworkError();
   }
 
+  const fromCache = cameFromCache(response);
   if (response.status === 204) {
-    return null as T;
+    return { data: null as T, fromCache };
   }
   const data: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
@@ -74,7 +88,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     // A 2xx that is not JSON (captive portal, wrong proxy) is not a valid answer.
     throw new ApiError(response.status, "ERROR", UNEXPECTED_ANSWER);
   }
-  return data as T;
+  return { data: data as T, fromCache };
 }
 
 function toApiError(status: number, data: unknown): ApiError {

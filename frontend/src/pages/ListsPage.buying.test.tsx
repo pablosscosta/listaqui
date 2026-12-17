@@ -105,7 +105,7 @@ describe("ListsPage: Eu compro", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Eu compro Café" }));
 
-    expect(await screen.findByText("Sem conexão com o servidor.")).toBeInTheDocument();
+    expect(await screen.findByText("Sem conexão: a mudança não foi salva.")).toBeInTheDocument();
   });
 });
 
@@ -274,7 +274,7 @@ describe("ListsPage: Limpar comprados", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Limpar comprados (1)" }));
 
-    expect(await screen.findByText("Sem conexão com o servidor.")).toBeInTheDocument();
+    expect(await screen.findByText("Sem conexão: a mudança não foi salva.")).toBeInTheDocument();
   });
 });
 

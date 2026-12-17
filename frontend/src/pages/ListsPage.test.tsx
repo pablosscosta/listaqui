@@ -2,7 +2,17 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import type { Item } from "../api/items";
+import {
+  ARROZ,
+  bodyOf,
+  CAFE,
+  mockLists,
+  openItem,
+  page,
+  PAO,
+  shownNames,
+  tab,
+} from "../test/lists";
 import {
   ANA_AT_HOME,
   apiError,
@@ -12,64 +22,6 @@ import {
   NOT_LOGGED_IN,
   renderApp,
 } from "../test/renderApp";
-
-const ANA = { id: 1, display_name: "Ana" };
-
-function item(id: number, name: string, list: Item["list"], note = ""): Item {
-  return {
-    id,
-    list,
-    name,
-    note,
-    status: "pending",
-    claimed_by: null,
-    created_by: ANA,
-    created_at: "2026-12-17T10:00:00Z",
-    updated_at: "2026-12-17T10:00:00Z",
-  };
-}
-
-const CAFE = item(3, "Café", "urgent", "a de 500 g");
-const PAO = item(2, "Pão", "urgent");
-const ARROZ = item(1, "Arroz", "monthly");
-
-const page = (results: Item[], next: string | null = null) =>
-  json({ count: results.length, next, previous: null, results });
-
-type Routes = Record<string, () => Response | Promise<Response>>;
-
-/** A household whose list the test can change between requests. */
-function mockLists(initial: Item[], extra: Routes = {}) {
-  const state = { items: initial };
-  const fetchMock = mockApi({
-    "GET /api/session/": () => json(ANA_AT_HOME),
-    "GET /api/items/": () => page(state.items),
-    ...extra,
-  });
-  return { state, fetchMock };
-}
-
-function bodyOf(fetchMock: ReturnType<typeof mockApi>, key: string): unknown {
-  const call = fetchMock.mock.calls.find(
-    ([input, init]) => `${init?.method ?? "GET"} ${String(input)}` === key,
-  );
-  return call?.[1]?.body ? JSON.parse(String(call[1].body)) : undefined;
-}
-
-function tab(name: string) {
-  return screen.getByRole("tab", { name: new RegExp(`^${name}`) });
-}
-
-function shownNames() {
-  return within(screen.getByRole("tabpanel"))
-    .queryAllByRole("listitem")
-    .map((row) => row.textContent);
-}
-
-async function openItem(name: string) {
-  await userEvent.click(await screen.findByRole("button", { name: new RegExp(`^${name}`) }));
-  return screen.getByRole("dialog", { name });
-}
 
 describe("ListsPage: lists", () => {
   it("starts a new household with both lists empty", async () => {

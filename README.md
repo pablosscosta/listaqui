@@ -13,7 +13,7 @@
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 
-**No ar:** https://pablosscosta.pythonanywhere.com
+**No ar:** https://pablosscosta.pythonanywhere.com · **Apresentação:** https://pablosscosta.pythonanywhere.com/sobre/
 
 <p align="center">
   <img src="docs/assets/demo.gif" alt="Bruno adiciona Café na lista de urgentes pelo computador; no celular, Ana vê o item, toca em Eu compro e depois em Comprei, e cada passo aparece na tela do Bruno." width="960" />
@@ -129,6 +129,7 @@ O CI ([`.github/workflows/`](.github/workflows/)) roda lint, formatação, teste
 - **Hospedagem escolhida pelo uso real.** Um servidor que leva um minuto para acordar não serve para quem está no mercado; por isso o PythonAnywhere, sempre no ar ([ADR 0010](docs/adr/0010-hospedagem-pythonanywhere.md)).
 
 - **O IP certo atrás do proxy.** No PythonAnywhere, o `REMOTE_ADDR` é o balanceador de carga e só o último item do `X-Forwarded-For` é confiável. Com `NUM_PROXIES=1`, o limite de tentativas de login segue o IP real de cada pessoa: com 0, uma pessoa bloquearia todas; com 2, um cabeçalho forjado zeraria a contagem ([deploy](docs/deploy.md#django_num_proxies1)).
+- **Apresentação sem o peso do app.** A página `/sobre/` é uma segunda entrada do build, só HTML e CSS, no mesmo endereço do app: abre rápido, tem prévia de link própria e não passa pelo service worker ([ADR 0014](docs/adr/0014-pagina-sobre-separada-do-app.md)).
 - **Build no CI, não no servidor.** O plano gratuito tem 512 MiB de disco e não tem Node. O GitHub Actions compila o frontend e o publica numa branch; o script de deploy só aceita o build feito do mesmo código que vai publicar ([ADR 0013](docs/adr/0013-build-do-frontend-no-ci.md)).
 
 Todas as decisões estão em [`docs/adr/`](docs/adr/README.md).

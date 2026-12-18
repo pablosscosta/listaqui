@@ -8,10 +8,11 @@ import {
   createHandlerBoundToURL,
   precacheAndRoute,
 } from "workbox-precaching";
-import { NavigationRoute, registerRoute } from "workbox-routing";
+import { registerRoute } from "workbox-routing";
 import { NetworkFirst } from "workbox-strategies";
 
 import { API_CACHE, isCachedApiRead, markFromCache } from "./pwa/apiCache";
+import { opensTheApp } from "./pwa/navigation";
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -22,11 +23,11 @@ clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
-// Any page of the React app opens with no signal; the server keeps its own paths.
+// Any page of the React app opens with no signal; the server keeps its own paths, /sobre/ included.
+// Same check a NavigationRoute does (a page navigation), with the paths from one tested place.
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL("index.html"), {
-    denylist: [/^\/(api|admin|static)\//, /^\/(sw\.js|manifest\.webmanifest)$/],
-  }),
+  ({ request, url }) => request.mode === "navigate" && opensTheApp(url.pathname),
+  createHandlerBoundToURL("index.html"),
 );
 
 // Only GETs reach this route: writes always go to the network (or fail there).

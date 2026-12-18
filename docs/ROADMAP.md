@@ -36,5 +36,7 @@
 - [x] Deploy no PythonAnywhere com script versionado ([ADR 0010](adr/0010-hospedagem-pythonanywhere.md)), no ar em https://pablosscosta.pythonanywhere.com. `DJANGO_NUM_PROXIES=1`: só o balanceador do PythonAnywhere fica na frente do Django, conferido em produção. Passo a passo em [`deploy.md`](deploy.md).
 - [x] Apresentação: topo do README com o vídeo do "Eu compro" em dois aparelhos, prévia de link (Open Graph) e card do portfólio. A demo é só o vídeo, gravado por script com dados fictícios ([`demo/`](demo/README.md)): uma conta de demonstração compartilhada exporia o que um visitante escreve aos outros, e o "Eu compro" só aparece com duas pessoas.
 
+- [x] Página de apresentação em `/sobre/`, para quem chega pelo portfólio: vídeo do "Eu compro", o que o app faz com recortes da interface, como usar, stack e chamadas para o app ([ADR 0014](adr/0014-pagina-sobre-separada-do-app.md), [spec 0006](specs/0006-pagina-sobre.md)).
+
 ## Fora do MVP
 Editar sem conexão e sincronizar depois, notificações push, mais de uma casa por pessoa, listas personalizadas, categorias por corredor, preços e histórico, recuperação de senha por e-mail, login social e app nativo.

@@ -8,17 +8,28 @@ def health(request: HttpRequest) -> JsonResponse:
     return JsonResponse({"status": "ok"})
 
 
-@require_GET
-def frontend_index(request: HttpRequest) -> HttpResponse:
-    index = settings.FRONTEND_DIST_DIR / "index.html"
-    if not index.is_file():
+def _compiled_page(relative_path: str) -> HttpResponse:
+    """Serves an HTML page of the frontend build, or explains why it is missing."""
+    page = settings.FRONTEND_DIST_DIR / relative_path
+    if not page.is_file():
         return HttpResponse(
             "Frontend não compilado. Rode `npm run build` em frontend/ "
             "ou use o servidor do Vite em desenvolvimento.",
             status=503,
             content_type="text/plain; charset=utf-8",
         )
-    return HttpResponse(index.read_text(encoding="utf-8"))
+    return HttpResponse(page.read_text(encoding="utf-8"))
+
+
+@require_GET
+def frontend_index(request: HttpRequest) -> HttpResponse:
+    return _compiled_page("index.html")
+
+
+@require_GET
+def about_page(request: HttpRequest) -> HttpResponse:
+    """Static presentation page (spec 0006): a separate entry of the build, outside the app."""
+    return _compiled_page("sobre/index.html")
 
 
 # Files of the PWA that must live at the site root: the service worker only controls pages under

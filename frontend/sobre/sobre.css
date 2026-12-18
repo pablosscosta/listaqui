@@ -1,0 +1,426 @@
+/* Presentation page (spec 0006). Same tokens and font as the app; mobile first, from 320 px.
+   The small screens in "O que o app faz" copy the look of the app (src/pages/ListsPage.module.css
+   and ItemStatus.module.css) so a visitor sees the product, not a description of it. */
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "../src/styles/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tomato);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--color-tomato);
+  text-underline-offset: 0.15em;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin-bottom: var(--space-6);
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Layout: one centered column per block, wider than the text so the pictures have room. */
+.hero,
+main > section,
+footer {
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+main > section.band {
+  max-width: none;
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+}
+
+.band > * {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+
+/* Top: name, one sentence, the two actions and the video. */
+.hero {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+}
+
+.lead {
+  max-width: 36rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.button {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-6);
+  border: 2px solid var(--color-tomato);
+  border-radius: var(--radius);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button.primary {
+  background: var(--color-tomato);
+  color: var(--color-surface);
+}
+
+.button.secondary {
+  background: var(--color-surface);
+  color: var(--color-tomato);
+}
+
+.demo {
+  margin: 0;
+}
+
+.demo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--color-ink);
+}
+
+.demo figcaption {
+  margin-top: var(--space-2);
+  color: var(--color-graphite);
+  font-size: 0.9375rem;
+}
+
+/* "O que o app faz": a piece of the app's screen above a title and one line. */
+.features {
+  display: grid;
+  gap: var(--space-8) var(--space-6);
+}
+
+.features li {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+}
+
+.features p {
+  color: var(--color-graphite);
+}
+
+.shot {
+  display: flex;
+  align-items: center;
+  min-height: 5.5rem;
+  margin-bottom: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  border-bottom: 2px solid var(--color-border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: -2px;
+  padding: var(--space-2);
+  border-bottom: 4px solid transparent;
+  color: var(--color-graphite);
+  font-weight: 700;
+}
+
+.tab.selected {
+  border-bottom-color: var(--color-tomato);
+  color: var(--color-ink);
+}
+
+.count {
+  min-width: 1.75rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-border);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.tab.selected .count {
+  background: var(--color-tomato);
+  color: var(--color-surface);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.purchased-name {
+  color: var(--color-graphite);
+  text-decoration: line-through;
+}
+
+.claimed,
+.purchased {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Ink on mustard: 9.4:1. */
+.claimed {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-mustard);
+  color: var(--color-ink);
+}
+
+.purchased {
+  color: var(--color-leaf);
+}
+
+.check,
+.alert {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  color: var(--color-surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.check {
+  background: var(--color-leaf);
+}
+
+.alert {
+  background: var(--color-tomato);
+}
+
+.offline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-tomato);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* "Como usar": three numbered steps. */
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 700;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 50%;
+  background: var(--color-tomato);
+  color: var(--color-surface);
+  font-size: 1.25rem;
+}
+
+/* "Decisões técnicas": the stack as tags, then one short line per technical point. */
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.stack li {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.decisions {
+  display: grid;
+  border-top: 1px solid var(--color-border);
+  margin-bottom: var(--space-6);
+}
+
+.decisions li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-weight: 700;
+}
+
+/* End: the two actions again, and what a tester should know, in smaller text. */
+.closing {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.closing h2 {
+  margin: 0;
+}
+
+.limits {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-6);
+  color: var(--color-graphite);
+  font-size: 0.9375rem;
+  list-style: disc;
+}
+
+footer {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-graphite);
+}
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: 3rem;
+  }
+
+  .hero,
+  main > section,
+  footer {
+    padding-left: var(--space-8);
+    padding-right: var(--space-8);
+  }
+
+  .hero {
+    padding-top: calc(var(--space-8) * 2);
+  }
+
+  .lead {
+    font-size: 1.5rem;
+  }
+
+  .button {
+    flex: 0 0 auto;
+  }
+
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .steps li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (min-width: 80rem) {
+  .features {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

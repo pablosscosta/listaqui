@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -45,7 +46,9 @@ export default defineConfig({
         // woff2 is enough: every browser that runs a service worker reads it.
         globPatterns: ["**/*.{js,css,html,woff2,png,svg}"],
         // Only link previews read this image; the app never shows it, so phones do not download it.
-        globIgnores: ["static/og-image.png"],
+        // The /sobre/ page is for visitors, not for people using the app (spec 0006). Its CSS is
+        // named after the "sobre" input below; renaming that input means changing this glob.
+        globIgnores: ["static/og-image.png", "sobre/**", "static/assets/sobre-*.css"],
       },
     }),
   ],
@@ -53,6 +56,14 @@ export default defineConfig({
     outDir: "dist",
     assetsDir: "static/assets",
     emptyOutDir: true,
+    // Two pages: the app and the presentation page at /sobre/ (spec 0006), which is HTML and CSS
+    // only and shares no JavaScript with the app.
+    rolldownOptions: {
+      input: {
+        index: fileURLToPath(new URL("./index.html", import.meta.url)),
+        sobre: fileURLToPath(new URL("./sobre/index.html", import.meta.url)),
+      },
+    },
   },
   server: {
     // Keeps the browser's Host (changeOrigin: false): Django's CSRF check compares the Origin

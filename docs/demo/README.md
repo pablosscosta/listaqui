@@ -41,9 +41,10 @@ Saída:
 | --- | --- |
 | `docs/assets/demo.gif` | o palco em tamanho menor, no topo do README |
 | `docs/assets/demo.mp4`, `demo.jpg` | o palco com as duas telas (1706×916), para o portfólio |
+| `frontend/public/static/demo/demo.mp4`, `demo.jpg` | cópia do palco para a página `/sobre/` ([spec 0006](../specs/0006-pagina-sobre.md)); fica dentro de `frontend/` para o build depender só dessa pasta |
 | `docs/assets/demo-desktop.mp4`, `demo-desktop.jpg` | vídeo e poster só do desktop |
 | `docs/assets/demo-celular.mp4`, `demo-celular.jpg` | vídeo e poster só do celular |
 | `docs/assets/celular.png` | captura do celular em 2x, no fim da história |
 | `frontend/public/static/og-image.png` | prévia de link (1200×630, [`og.mjs`](og.mjs)), servida pelo Django em `/static/og-image.png` |
 
-O Playwright fica só aqui, com `package.json` próprio: não entra nas dependências do app nem no CI. A imagem da prévia fica fora do cache do service worker (`globIgnores` em `frontend/vite.config.ts`), porque o app nunca a mostra.
+O Playwright fica só aqui, com `package.json` próprio: não entra nas dependências do app nem no CI. A imagem da prévia e o vídeo da página `/sobre/` ficam fora do cache do service worker (`globIgnores` e `globPatterns` em `frontend/vite.config.ts`), porque o app nunca os mostra.

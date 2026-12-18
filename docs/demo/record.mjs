@@ -3,7 +3,13 @@
 // urgent item on the desktop; Ana sees it on her phone, taps "Eu compro" and then "Comprei", and
 // each step shows up on Bruno's screen. See README.md in this folder.
 import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -21,6 +27,9 @@ const BACKEND = join(ROOT, "backend");
 const FRONTEND = join(ROOT, "frontend");
 const ASSETS = join(ROOT, "docs/assets");
 const OG_IMAGE = join(FRONTEND, "public/static/og-image.png");
+// The /sobre/ page plays the stage video (spec 0006). It is copied into frontend/ so the build
+// depends only on that folder, whose tree hash deploy/deploy.sh checks.
+const ABOUT_DEMO = join(FRONTEND, "public/static/demo");
 const PYTHON = process.env.DEMO_PYTHON || join(BACKEND, ".venv/bin/python");
 // A port of our own, so a server you already have running is left alone.
 const PORT = 8020;
@@ -288,8 +297,13 @@ function encode(raw) {
     "0",
     asset("demo.gif"),
   ]);
+
+  mkdirSync(ABOUT_DEMO, { recursive: true });
+  for (const file of ["demo.mp4", "demo.jpg"]) {
+    copyFileSync(asset(file), join(ABOUT_DEMO, file));
+  }
   console.log(
-    `Done: ${ASSETS} (demo*.mp4, demo*.jpg, demo.gif, celular.png) and ${OG_IMAGE}`,
+    `Done: ${ASSETS} (demo*.mp4, demo*.jpg, demo.gif, celular.png), ${OG_IMAGE} and ${ABOUT_DEMO}`,
   );
 }
 

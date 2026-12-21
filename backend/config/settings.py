@@ -141,6 +141,11 @@ CACHES = {
     }
 }
 
+# Where the admin lives; another path keeps it out of bulk login attempts on /admin/.
+ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH") or "admin/"
+if not ADMIN_PATH.endswith("/") or ADMIN_PATH.startswith("/"):
+    raise ImproperlyConfigured("DJANGO_ADMIN_PATH precisa terminar com / e não começar com /.")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "accounts.authentication.SessionAuthentication",

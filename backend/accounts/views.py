@@ -16,7 +16,7 @@ from accounts.serializers import (
     SignUpSerializer,
     UserSerializer,
 )
-from core.throttling import FriendlyThrottleMixin, PerIpRateThrottle
+from core.throttling import PerIpRateThrottle
 
 
 class CredentialsRateThrottle(PerIpRateThrottle):
@@ -26,7 +26,7 @@ class CredentialsRateThrottle(PerIpRateThrottle):
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
-class SessionView(FriendlyThrottleMixin, APIView):
+class SessionView(APIView):
     """The logged-in session: read it (who am I), create it (login) or delete it (logout)."""
 
     def get_permissions(self) -> list[BasePermission]:
@@ -54,7 +54,7 @@ class SessionView(FriendlyThrottleMixin, APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class UserCreateView(FriendlyThrottleMixin, APIView):
+class UserCreateView(APIView):
     """Sign-up: creates the account and starts the session right away."""
 
     permission_classes = [AllowAny]

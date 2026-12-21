@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useOutletContext } from "react-router";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useNavigate, useOutletContext } from "react-router";
 
 import { ApiError } from "../api/client";
 import type { HouseholdSummary } from "../api/households";
-import { fetchSession, logIn, logOut, signUp, type User } from "../api/session";
+import { deleteAccount, fetchSession, logIn, logOut, signUp, type User } from "../api/session";
 import { clearApiCache } from "../pwa/apiCache";
 
 export const SESSION_KEY = ["session"] as const;
@@ -62,14 +63,46 @@ export function useLogOut() {
         }
       }
     },
-    onSuccess: async () => {
-      queryClient.setQueryData(SESSION_KEY, null);
-      // The household data must not stay in memory for whoever logs in next.
-      queryClient.removeQueries({ queryKey: ["household"] });
-      queryClient.removeQueries({ queryKey: ["items"] });
-      // Only after the server ended the session: offline, "Sair" fails and the copy stays. A
-      // list read still on its way may store it again; logging in clears it once more.
-      await clearApiCache();
+    // Only after the server ended the session: offline, "Sair" fails and the copy stays.
+    onSuccess: () => forgetSession(queryClient),
+  });
+}
+
+/** Router state that marks the arrival at "/conta-excluida" right after the deletion. */
+export type AccountDeletedState = { accountDeleted?: boolean } | null;
+
+/**
+ * Deleting goes to "/conta-excluida", which has no guard, and that page clears the session once
+ * it is on screen. Clearing it here would race the route change: the router updates in a
+ * transition and the session at sync priority, so RequireAuth could still see "/conta" with no
+ * session and send the person to "Entrar".
+ */
+export function useDeleteAccount() {
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: deleteAccount,
+    onSuccess: () => {
+      const state: AccountDeletedState = { accountDeleted: true };
+      navigate("/conta-excluida", { replace: true, state });
     },
   });
+}
+
+/** Forgets the session that ended on the server, as "Sair" does. */
+export function useForgetSession() {
+  const queryClient = useQueryClient();
+  return useCallback(() => forgetSession(queryClient), [queryClient]);
+}
+
+/** Removes the household data of whoever was logged in from memory and from the offline copy. */
+export async function forgetHouseholdData(queryClient: QueryClient) {
+  queryClient.removeQueries({ queryKey: ["household"] });
+  queryClient.removeQueries({ queryKey: ["items"] });
+  // A list read still on its way may store it again; logging in clears it once more.
+  await clearApiCache();
+}
+
+async function forgetSession(queryClient: QueryClient) {
+  queryClient.setQueryData(SESSION_KEY, null);
+  await forgetHouseholdData(queryClient);
 }

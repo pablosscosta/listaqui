@@ -6,12 +6,19 @@ import { describe, expect, it } from "vitest";
 import { opensTheApp } from "./navigation";
 
 describe("opensTheApp", () => {
-  it.each(["/", "/entrar", "/criar-conta", "/boas-vindas", "/casa", "/convite/abc", "/casa/"])(
-    "opens the app at %s",
-    (path) => {
-      expect(opensTheApp(path)).toBe(true);
-    },
-  );
+  it.each([
+    "/",
+    "/entrar",
+    "/criar-conta",
+    "/boas-vindas",
+    "/casa",
+    "/conta",
+    "/conta-excluida",
+    "/convite/abc",
+    "/casa/",
+  ])("opens the app at %s", (path) => {
+    expect(opensTheApp(path)).toBe(true);
+  });
 
   it.each([
     "/sobre/",

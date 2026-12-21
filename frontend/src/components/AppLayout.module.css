@@ -22,6 +22,20 @@
   font-weight: 700;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.accountLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  color: var(--color-tomato);
+  font-weight: 700;
+}
+
 .logo {
   width: 2rem;
   height: 2rem;

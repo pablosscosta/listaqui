@@ -4,6 +4,8 @@ import { GuestOnly, RequireAuth, RequireHousehold, RequireNoHousehold } from "./
 import { useSession } from "./auth/session";
 import formStyles from "./components/Form.module.css";
 import StatusScreen from "./components/StatusScreen";
+import AccountDeletedPage from "./pages/AccountDeletedPage";
+import AccountPage from "./pages/AccountPage";
 import HouseholdPage from "./pages/HouseholdPage";
 import InvitePage from "./pages/InvitePage";
 import ListsPage from "./pages/ListsPage";
@@ -42,7 +44,9 @@ export default function App() {
         <Route path="/criar-conta" element={<SignUpPage />} />
       </Route>
       <Route path="/convite/:token" element={<InvitePage />} />
+      <Route path="/conta-excluida" element={<AccountDeletedPage />} />
       <Route element={<RequireAuth />}>
+        <Route path="/conta" element={<AccountPage />} />
         <Route element={<RequireNoHousehold />}>
           <Route path="/boas-vindas" element={<WelcomePage />} />
         </Route>

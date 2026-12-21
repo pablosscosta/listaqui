@@ -6,11 +6,12 @@ import {
   fetchHousehold,
   fetchInvite,
   joinHousehold,
+  leaveHousehold,
   renewInvite,
   type Household,
 } from "../api/households";
 import type { User } from "../api/session";
-import { SESSION_KEY } from "../auth/session";
+import { forgetHouseholdData, SESSION_KEY } from "../auth/session";
 
 export const householdKey = (id: number) => ["household", id] as const;
 
@@ -22,11 +23,15 @@ function enterHousehold(queryClient: QueryClient, household: Household) {
   );
 }
 
-/** A 409 means the session on screen is outdated (joined elsewhere in another tab). */
-function refreshSessionOnConflict(queryClient: QueryClient, error: Error) {
-  if (error instanceof ApiError && error.status === 409) {
+/** These answers mean the session on screen is outdated (joined or left in another tab). */
+function refreshSessionOn(status: number, queryClient: QueryClient, error: Error) {
+  if (error instanceof ApiError && error.status === status) {
     void queryClient.invalidateQueries({ queryKey: SESSION_KEY });
   }
+}
+
+function refreshSessionOnConflict(queryClient: QueryClient, error: Error) {
+  refreshSessionOn(409, queryClient, error);
 }
 
 export function useHousehold(id: number) {
@@ -64,5 +69,21 @@ export function useJoinHousehold(token: string) {
     mutationFn: () => joinHousehold(token),
     onSuccess: (household) => enterHousehold(queryClient, household),
     onError: (error) => refreshSessionOnConflict(queryClient, error),
+  });
+}
+
+/** Leaving: the person stays logged in, without household, and RequireHousehold sends them on. */
+export function useLeaveHousehold(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => leaveHousehold(id),
+    onSuccess: async () => {
+      queryClient.setQueryData<User | null>(SESSION_KEY, (user) =>
+        user ? { ...user, household: null } : user,
+      );
+      await forgetHouseholdData(queryClient);
+    },
+    // 404: already out (left in another tab); the fresh session sends the person on.
+    onError: (error) => refreshSessionOn(404, queryClient, error),
   });
 }

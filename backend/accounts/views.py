@@ -12,11 +12,12 @@ from rest_framework.views import APIView
 
 from accounts.serializers import (
     EMAIL_TAKEN_MESSAGE,
+    AccountDeletionSerializer,
     LoginSerializer,
     SignUpSerializer,
     UserSerializer,
 )
-from core.throttling import PerIpRateThrottle
+from core.throttling import PerIpRateThrottle, WritesRateThrottle
 
 
 class CredentialsRateThrottle(PerIpRateThrottle):
@@ -50,6 +51,7 @@ class SessionView(APIView):
         return Response(UserSerializer(user).data)
 
     def delete(self, request: Request) -> Response:
+        # Flushes the session row and the cookie; the user it points to no longer exists anyway.
         logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -70,3 +72,18 @@ class UserCreateView(APIView):
             raise ValidationError({"email": [EMAIL_TAKEN_MESSAGE]}) from exc
         login(request, user)
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+
+class CurrentUserView(APIView):
+    """The logged-in account. Deleting it leaves the household and ends the session (spec 0008)."""
+
+    # Also counts as a password attempt, so a stolen session cannot be used to guess it.
+    throttle_classes = [WritesRateThrottle, CredentialsRateThrottle]
+
+    def delete(self, request: Request) -> Response:
+        serializer = AccountDeletionSerializer(data=request.data, context={"user": request.user})
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            request.user.delete()  # The pre_delete receiver takes the account out of its household.
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)

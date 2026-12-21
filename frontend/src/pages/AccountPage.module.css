@@ -1,0 +1,13 @@
+.details {
+  margin: 0;
+}
+
+.details dt {
+  font-weight: 700;
+}
+
+.details dd {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-graphite);
+  overflow-wrap: anywhere;
+}

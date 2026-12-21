@@ -11,6 +11,8 @@ from households.serializers import HouseholdSummarySerializer
 PASSWORD_MAX_LENGTH = 128
 INVALID_CREDENTIALS_MESSAGE = "E-mail ou senha incorretos."
 EMAIL_TAKEN_MESSAGE = "Já existe uma conta com este e-mail."
+WRONG_PASSWORD_MESSAGE = "Senha incorreta."
+PASSWORD_REQUIRED_MESSAGE = "Digite sua senha."
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -65,3 +67,22 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError(INVALID_CREDENTIALS_MESSAGE)
         attrs["user"] = user
         return attrs
+
+
+class AccountDeletionSerializer(serializers.Serializer):
+    """Deleting the account asks for the password, so a session left open is not enough."""
+
+    password = serializers.CharField(
+        trim_whitespace=False,
+        max_length=PASSWORD_MAX_LENGTH,
+        error_messages={
+            "blank": PASSWORD_REQUIRED_MESSAGE,
+            "null": PASSWORD_REQUIRED_MESSAGE,
+            "required": PASSWORD_REQUIRED_MESSAGE,
+        },
+    )
+
+    def validate_password(self, value: str) -> str:
+        if not self.context["user"].check_password(value):
+            raise serializers.ValidationError(WRONG_PASSWORD_MESSAGE)
+        return value

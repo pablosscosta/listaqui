@@ -31,6 +31,11 @@ export function renewInvite(id: number): Promise<Household> {
   return apiRequest<Household>(`/api/households/${id}/invite/`, { method: "POST" });
 }
 
+/** Takes the logged-in person out of the household; the last one out deletes it (spec 0008). */
+export function leaveHousehold(id: number): Promise<void> {
+  return apiRequest<void>(`/api/households/${id}/members/me/`, { method: "DELETE" });
+}
+
 export function fetchInvite(token: string): Promise<Invite> {
   return apiRequest<Invite>(`/api/invites/${encodeURIComponent(token)}/`);
 }

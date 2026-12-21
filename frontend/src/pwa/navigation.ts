@@ -10,7 +10,7 @@
  */
 const APP_ROUTES: RegExp[] = [
   /^\/$/,
-  /^\/(entrar|criar-conta|boas-vindas|casa)\/?$/,
+  /^\/(entrar|criar-conta|boas-vindas|casa|conta|conta-excluida)\/?$/,
   /^\/convite\/[^/]+\/?$/,
 ];
 

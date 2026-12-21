@@ -14,9 +14,13 @@ from households.serializers import (
     HouseholdSummarySerializer,
     InviteSerializer,
 )
-from households.services import create_household, join_household
+from households.services import (
+    INVALID_INVITE_MESSAGE,
+    create_household,
+    join_household,
+    leave_household,
+)
 
-INVALID_INVITE_MESSAGE = "Este convite não vale mais. Peça um link novo para alguém da casa."
 HOUSEHOLD_NOT_FOUND_MESSAGE = "Casa não encontrada."
 
 
@@ -75,6 +79,15 @@ class HouseholdInviteView(APIView):
         household = get_own_household(request.user, pk)
         household.renew_invite()
         return Response(HouseholdSerializer(household).data, status=status.HTTP_201_CREATED)
+
+
+class HouseholdMembershipView(APIView):
+    """The logged-in person's own membership: deleting it is leaving the household."""
+
+    def delete(self, request: Request, pk: int) -> Response:
+        get_own_household(request.user, pk)
+        leave_household(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class InviteDetailView(APIView):

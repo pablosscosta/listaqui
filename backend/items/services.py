@@ -4,6 +4,7 @@ from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.db.models import QuerySet
+from django.utils import timezone
 from rest_framework.exceptions import NotFound
 
 from accounts.models import User
@@ -87,3 +88,26 @@ def update_item(item: Item, data: dict[str, Any]) -> Item:
     for field, value in data.items():
         setattr(item, field, value)
     return save_item(item, update_fields=[*data, "updated_at"])
+
+
+def release_claims(user: User) -> int:
+    """What the person would buy goes back to pending, in any household (ADR 0005)."""
+    return Item.objects.filter(status=Item.Status.CLAIMED, claimed_by=user).update(
+        status=Item.Status.PENDING, claimed_by=None, updated_at=timezone.now()
+    )
+
+
+def forget_member(user: User, household_id: int) -> None:
+    """Unlinks a person who is leaving from the items of the household (spec 0008).
+
+    What they would buy goes back to pending with the same conditional UPDATE as Desistir
+    (ADR 0005): an item someone else claimed in the meantime is left alone. Items they added or
+    bought stay on the list without their name.
+    """
+    items = Item.objects.filter(household_id=household_id)
+    now = timezone.now()
+    items.filter(status=Item.Status.CLAIMED, claimed_by=user).update(
+        status=Item.Status.PENDING, claimed_by=None, updated_at=now
+    )
+    items.filter(claimed_by=user).update(claimed_by=None, updated_at=now)
+    items.filter(created_by=user).update(created_by=None, updated_at=now)

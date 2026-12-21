@@ -8,6 +8,7 @@ import pageStyles from "../components/Page.module.css";
 import { useHousehold } from "../households/queries";
 import styles from "./HouseholdPage.module.css";
 import InviteLinkSection from "./InviteLinkSection";
+import LeaveHouseholdSection from "./LeaveHouseholdSection";
 
 /** The household: who is in it and the invite to bring someone else. */
 export default function HouseholdPage() {
@@ -56,6 +57,7 @@ export default function HouseholdPage() {
             </ul>
           </section>
           <InviteLinkSection household={household.data} />
+          <LeaveHouseholdSection household={household.data} />
         </>
       )}
     </AppLayout>

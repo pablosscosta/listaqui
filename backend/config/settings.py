@@ -176,3 +176,10 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     # Browsers that saw the header refuse plain HTTP for this many seconds (0 = header not sent).
     SECURE_HSTS_SECONDS = env_int("DJANGO_SECURE_HSTS_SECONDS", default=0)
+
+# Warnings of `check --deploy` that do not apply here (why in docs/deploy.md), so any other
+# warning stands out:
+# - W008: with DJANGO_SECURE_SSL_REDIRECT=false, the "Force HTTPS" of PythonAnywhere redirects;
+# - W005: usuario.pythonanywhere.com has no subdomains of its own;
+# - W021: the HSTS preload list only takes domains you own, and this one is PythonAnywhere's.
+SILENCED_SYSTEM_CHECKS = ["security.W008", "security.W005", "security.W021"]

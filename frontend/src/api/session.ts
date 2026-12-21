@@ -44,6 +44,11 @@ export function logOut(): Promise<void> {
   return apiRequest<void>(SESSION_URL, { method: "DELETE" });
 }
 
+/** Deletes the logged-in account for good; the password confirms it (spec 0008). */
+export function deleteAccount(password: string): Promise<void> {
+  return apiRequest<void>("/api/users/me/", { method: "DELETE", body: { password } });
+}
+
 export function signUp(data: SignUpData): Promise<User> {
   return apiRequest<User>("/api/users/", { method: "POST", body: data });
 }

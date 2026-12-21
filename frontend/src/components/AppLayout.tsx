@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 
 import { describeError } from "../api/client";
 import { useLogOut } from "../auth/session";
@@ -10,7 +11,7 @@ type AppLayoutProps = {
   children: ReactNode;
 };
 
-/** Frame of the screens of a logged-in person: brand, "Sair" and the page below. */
+/** Frame of the screens of a logged-in person: brand, "Conta", "Sair" and the page below. */
 export default function AppLayout({ children }: AppLayoutProps) {
   const logOut = useLogOut();
   const { general } = describeError(logOut.error);
@@ -22,14 +23,19 @@ export default function AppLayout({ children }: AppLayoutProps) {
           <Logo className={styles.logo} />
           Listaqui
         </span>
-        <button
-          className={formStyles.secondaryButton}
-          type="button"
-          onClick={() => logOut.mutate()}
-          disabled={logOut.isPending}
-        >
-          {logOut.isPending ? "Saindo…" : "Sair"}
-        </button>
+        <div className={styles.headerActions}>
+          <Link className={styles.accountLink} to="/conta">
+            Conta
+          </Link>
+          <button
+            className={formStyles.secondaryButton}
+            type="button"
+            onClick={() => logOut.mutate()}
+            disabled={logOut.isPending}
+          >
+            {logOut.isPending ? "Saindo…" : "Sair"}
+          </button>
+        </div>
       </header>
       {general && (
         <p className={formStyles.alert} role="alert">

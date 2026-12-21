@@ -141,7 +141,9 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 100,
-    "DEFAULT_THROTTLE_RATES": {"credentials": "10/min", "invites": "20/min"},
+    # Every change made by a logged-in person counts; views with their own limits replace it.
+    "DEFAULT_THROTTLE_CLASSES": ["core.throttling.WritesRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {"credentials": "10/min", "invites": "20/min", "writes": "60/min"},
     # Proxies in front of Django. 0 = use REMOTE_ADDR and ignore X-Forwarded-For, which the
     # client can forge; otherwise the client IP is the address added by the outermost proxy.
     "NUM_PROXIES": env_int("DJANGO_NUM_PROXIES", default=0),

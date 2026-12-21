@@ -1,6 +1,7 @@
 # Listaqui
 
 Lista de compras da casa, compartilhada: lista do mês + lista de urgentes, e o "Eu compro" → "Comprei" para ninguém comprar em dobro. PWA pensado para o celular. Escopo e critérios de aceite em `docs/ROADMAP.md`; decisões em `docs/adr/`; identidade em `docs/marca.md`.
+Quadro: https://github.com/users/pablosscosta/projects/2 (dono pablosscosta, número 2)
 
 ## Stack
 - `backend/`: Python 3.12, Django 6, Django REST Framework, SQLite (`DATABASE_URL` opcional). pytest + pytest-django + pytest-cov, Ruff.

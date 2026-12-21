@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import User
-from core.throttling import FriendlyThrottleMixin, PerIpRateThrottle
+from core.throttling import PerIpRateThrottle
 from households.models import Household
 from households.serializers import (
     HouseholdSerializer,
@@ -77,7 +77,7 @@ class HouseholdInviteView(APIView):
         return Response(HouseholdSerializer(household).data, status=status.HTTP_201_CREATED)
 
 
-class InviteDetailView(FriendlyThrottleMixin, APIView):
+class InviteDetailView(APIView):
     permission_classes = [AllowAny]
     throttle_classes = [InvitesRateThrottle]
 
@@ -85,7 +85,7 @@ class InviteDetailView(FriendlyThrottleMixin, APIView):
         return Response(InviteSerializer(get_household_by_invite(token)).data)
 
 
-class InviteMemberView(FriendlyThrottleMixin, APIView):
+class InviteMemberView(APIView):
     """Joining the household of the invite."""
 
     throttle_classes = [InvitesRateThrottle]

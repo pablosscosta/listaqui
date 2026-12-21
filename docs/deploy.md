@@ -120,7 +120,7 @@ O script ([`deploy/deploy.sh`](../deploy/deploy.sh)), em ordem:
 8. Recarrega o app tocando no arquivo WSGI (o mesmo efeito do botão **Reload**).
 9. Confere `https://usuario.pythonanywhere.com/api/health/` e se o endereço com `http://` redireciona para `https://`.
 
-O `check --deploy` mostra três avisos esperados:
+O `check --deploy` tem três avisos que não se aplicam aqui, silenciados em `SILENCED_SYSTEM_CHECKS` (`backend/config/settings.py`) para que qualquer outro aviso apareça:
 - **W008** (`SECURE_SSL_REDIRECT`): o redirecionamento é feito pelo **Force HTTPS**, e o passo 9 confere isso a cada deploy.
 - **W005** (`SECURE_HSTS_INCLUDE_SUBDOMAINS`): `usuario.pythonanywhere.com` não tem subdomínios.
 - **W021** (`SECURE_HSTS_PRELOAD`): a lista de preload é para domínios próprios, e o domínio é do PythonAnywhere.

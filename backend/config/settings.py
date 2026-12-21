@@ -132,6 +132,20 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# The request limits count in the cache. On disk, so every server process shares one count and a
+# reload does not reset it (the default in-memory cache is per process).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.environ.get("DJANGO_CACHE_DIR") or BASE_DIR / ".cache",
+    }
+}
+
+# Where the admin lives; another path keeps it out of bulk login attempts on /admin/.
+ADMIN_PATH = os.environ.get("DJANGO_ADMIN_PATH") or "admin/"
+if not ADMIN_PATH.endswith("/") or ADMIN_PATH.startswith("/"):
+    raise ImproperlyConfigured("DJANGO_ADMIN_PATH precisa terminar com / e não começar com /.")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "accounts.authentication.SessionAuthentication",
@@ -141,7 +155,9 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 100,
-    "DEFAULT_THROTTLE_RATES": {"credentials": "10/min", "invites": "20/min"},
+    # Every change made by a logged-in person counts; views with their own limits replace it.
+    "DEFAULT_THROTTLE_CLASSES": ["core.throttling.WritesRateThrottle"],
+    "DEFAULT_THROTTLE_RATES": {"credentials": "10/min", "invites": "20/min", "writes": "60/min"},
     # Proxies in front of Django. 0 = use REMOTE_ADDR and ignore X-Forwarded-For, which the
     # client can forge; otherwise the client IP is the address added by the outermost proxy.
     "NUM_PROXIES": env_int("DJANGO_NUM_PROXIES", default=0),
@@ -160,3 +176,10 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     # Browsers that saw the header refuse plain HTTP for this many seconds (0 = header not sent).
     SECURE_HSTS_SECONDS = env_int("DJANGO_SECURE_HSTS_SECONDS", default=0)
+
+# Warnings of `check --deploy` that do not apply here (why in docs/deploy.md), so any other
+# warning stands out:
+# - W008: with DJANGO_SECURE_SSL_REDIRECT=false, the "Force HTTPS" of PythonAnywhere redirects;
+# - W005: usuario.pythonanywhere.com has no subdomains of its own;
+# - W021: the HSTS preload list only takes domains you own, and this one is PythonAnywhere's.
+SILENCED_SYSTEM_CHECKS = ["security.W008", "security.W005", "security.W021"]

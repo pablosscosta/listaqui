@@ -1,24 +1,27 @@
-import math
+from typing import TYPE_CHECKING
 
-from rest_framework.exceptions import Throttled
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework.request import Request
-from rest_framework.throttling import SimpleRateThrottle
-from rest_framework.views import APIView
+from rest_framework.throttling import SimpleRateThrottle, UserRateThrottle
 
-THROTTLED_MESSAGE = "Muitas tentativas. Espere um minuto e tente de novo."
+if TYPE_CHECKING:
+    # Only for type hints: DEFAULT_THROTTLE_CLASSES loads this module while DRF's views load.
+    from rest_framework.views import APIView
 
 
 class PerIpRateThrottle(SimpleRateThrottle):
     """Counts requests per IP, logged in or not. Subclasses set the `scope`."""
 
-    def get_cache_key(self, request: Request, view: APIView) -> str:
+    def get_cache_key(self, request: Request, view: "APIView") -> str:
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
 
 
-class FriendlyThrottleMixin:
-    """Answers 429 with a plain message (without DRF's "available in N s" suffix)."""
+class WritesRateThrottle(UserRateThrottle):
+    """Counts each person's changes (spec 0007); reads, such as the 10 s polling, are free."""
 
-    def throttled(self, request: Request, wait: float | None) -> None:
-        exc = Throttled(detail=THROTTLED_MESSAGE)
-        exc.wait = math.ceil(wait) if wait is not None else None  # Keeps Retry-After.
-        raise exc
+    scope = "writes"
+
+    def allow_request(self, request: Request, view: "APIView") -> bool:
+        if request.method in SAFE_METHODS:
+            return True
+        return super().allow_request(request, view)

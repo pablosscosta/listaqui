@@ -16,3 +16,5 @@ STORAGES = {
 }
 # Serve static files through the finders: no collectstatic in tests.
 WHITENOISE_AUTOREFRESH = True
+# Each test run starts from zero request counts, without files left on disk.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

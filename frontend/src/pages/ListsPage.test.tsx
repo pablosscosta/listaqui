@@ -155,6 +155,30 @@ describe("ListsPage: adding", () => {
     expect(field).not.toHaveAttribute("aria-invalid");
   });
 
+  it("warns under the field when the household reached the item limit", async () => {
+    const user = userEvent.setup();
+    const limit = "A casa chegou ao limite de 500 itens. Limpe os comprados para liberar espaço.";
+    mockLists([CAFE], { "POST /api/items/": () => apiError(409, "CONFLICT", limit) });
+    renderApp("/");
+
+    const field = await screen.findByLabelText("Adicionar em Urgentes");
+    await user.type(field, "Arroz{Enter}");
+
+    await waitFor(() => expect(field).toHaveAccessibleDescription(limit));
+    expect(field).toHaveValue("Arroz");
+  });
+
+  it("asks to wait when there were too many changes in a minute", async () => {
+    const user = userEvent.setup();
+    const throttled = "Muitas tentativas. Espere um minuto e tente de novo.";
+    mockLists([CAFE], { "POST /api/items/": () => apiError(429, "THROTTLED", throttled) });
+    renderApp("/");
+
+    await user.type(await screen.findByLabelText("Adicionar em Urgentes"), "Arroz{Enter}");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(throttled);
+  });
+
   it("shows the server's message for an invalid name", async () => {
     mockLists([], {
       "POST /api/items/": () =>

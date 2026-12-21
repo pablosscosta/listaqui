@@ -9,6 +9,7 @@ venv/
 htmlcov/
 backend/staticfiles/
 backend/backups/
+backend/.cache/
 
 # Dados e segredos locais
 *.sqlite3

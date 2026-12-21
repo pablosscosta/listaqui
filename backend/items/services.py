@@ -12,6 +12,12 @@ from items.models import Item, name_key
 
 ITEM_NOT_FOUND_MESSAGE = "Este item não está mais na lista."
 NO_HOUSEHOLD_MESSAGE = "Crie ou entre numa casa para usar as listas."
+# Keeps one household from filling the free plan's disk (spec 0007): about 200 KB of items each.
+MAX_ITEMS_PER_HOUSEHOLD = 500
+ITEM_LIMIT_MESSAGE = (
+    f"A casa chegou ao limite de {MAX_ITEMS_PER_HOUSEHOLD} itens. "
+    "Limpe os comprados para liberar espaço."
+)
 # SQLite names the columns of the broken unique index; PostgreSQL names the constraint and the key.
 UNIQUE_NAME_COLUMN = "name_key"
 
@@ -70,6 +76,9 @@ def save_item(item: Item, update_fields: list[str] | None = None) -> Item:
 def create_item(user: User, data: dict[str, Any]) -> Item:
     if user.household_id is None:
         raise Conflict(NO_HOUSEHOLD_MESSAGE)
+    # Two adds at the same moment may both pass at 499: the cap guards disk, so one over is fine.
+    if Item.objects.filter(household_id=user.household_id).count() >= MAX_ITEMS_PER_HOUSEHOLD:
+        raise Conflict(ITEM_LIMIT_MESSAGE)
     return save_item(Item(household_id=user.household_id, created_by=user, **data))
 
 

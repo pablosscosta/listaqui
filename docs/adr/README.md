@@ -18,3 +18,4 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, as alternati
 | [0012](0012-nome-do-item-sem-acento-e-sem-maiusculas.md) | Nome do item comparado sem maiúsculas e sem acentos, por uma chave normalizada |
 | [0013](0013-build-do-frontend-no-ci.md) | Frontend compilado no CI e publicado na branch `frontend-dist`, lida pelo deploy |
 | [0014](0014-pagina-sobre-separada-do-app.md) | Página de apresentação em `/sobre/`, estática e separada do bundle do app, no mesmo endereço |
+| [0015](0015-excluir-conta-e-sair-da-casa.md) | Excluir a conta apaga a pessoa e mantém os itens da casa; a saída é uma regra só e a última pessoa apaga a casa |

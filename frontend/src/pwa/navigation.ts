@@ -4,16 +4,17 @@
  */
 
 /**
- * Paths the server keeps for itself: the API, the admin, static files, the PWA files at the root
- * and the presentation page at /sobre/ (spec 0006), which must never become the app.
+ * The routes of the React app (App.tsx), with or without a trailing slash. Only these open with no
+ * signal; any other path goes to the server. A list of the server's paths would not work: the
+ * admin path comes from DJANGO_ADMIN_PATH and must not be written in the public sw.js (issue #28).
  */
-const SERVER_PATHS: RegExp[] = [
-  /^\/(api|admin|static)\//,
-  /^\/(sw\.js|manifest\.webmanifest)$/,
-  /^\/sobre\/?$/,
+const APP_ROUTES: RegExp[] = [
+  /^\/$/,
+  /^\/(entrar|criar-conta|boas-vindas|casa)\/?$/,
+  /^\/convite\/[^/]+\/?$/,
 ];
 
 /** True when a navigation to this path should open the app, even with no signal. */
 export function opensTheApp(pathname: string): boolean {
-  return !SERVER_PATHS.some((pattern) => pattern.test(pathname));
+  return APP_ROUTES.some((pattern) => pattern.test(pathname));
 }

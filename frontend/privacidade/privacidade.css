@@ -1,0 +1,160 @@
+/* Privacy notice (issue #13). Same tokens and font as the app and /sobre/; a single text column,
+   mobile first, from 320 px. */
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "../src/styles/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tomato);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--color-tomato);
+  text-underline-offset: 0.15em;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+/* One column short enough to read: under 80 characters per line. */
+header,
+main,
+footer {
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+header {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.logo {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+}
+
+.lead {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.updated {
+  color: var(--color-graphite);
+  font-size: 0.9375rem;
+}
+
+main {
+  display: grid;
+  gap: var(--space-8);
+  padding-top: 0;
+}
+
+section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+/* The stored data: one row per item, the name above its purpose. */
+.data {
+  display: grid;
+  border-top: 1px solid var(--color-border);
+}
+
+.data > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.data dt {
+  font-weight: 700;
+}
+
+.data dd {
+  color: var(--color-graphite);
+}
+
+footer {
+  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+}
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: 3rem;
+  }
+
+  header {
+    padding-top: calc(var(--space-8) * 2);
+  }
+
+  .data > div {
+    grid-template-columns: 9rem 1fr;
+    gap: var(--space-4);
+  }
+}

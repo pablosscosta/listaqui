@@ -94,6 +94,12 @@ describe("about page", () => {
     expect(tech.getByRole("link", { name: "Código no GitHub" })).toHaveAttribute("href", REPO);
   });
 
+  it("links to the privacy notice at the end", () => {
+    expect(
+      within(screen.getByRole("contentinfo")).getByRole("link", { name: "Privacidade" }),
+    ).toHaveAttribute("href", "/privacidade/");
+  });
+
   it("loads no JavaScript", () => {
     expect(page.querySelectorAll("script")).toHaveLength(0);
   });

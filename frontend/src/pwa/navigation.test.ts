@@ -23,6 +23,8 @@ describe("opensTheApp", () => {
   it.each([
     "/sobre/",
     "/sobre",
+    "/privacidade/",
+    "/privacidade",
     "/api/items/",
     "/admin/",
     "/static/demo/demo.mp4",

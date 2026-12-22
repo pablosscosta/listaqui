@@ -14,6 +14,16 @@ async function fillAndSubmit() {
 }
 
 describe("SignUpPage", () => {
+  it("links to the privacy notice before the account is created", async () => {
+    mockApi({ "GET /api/session/": NOT_LOGGED_IN });
+    renderApp("/criar-conta");
+
+    expect(await screen.findByRole("link", { name: "aviso de privacidade" })).toHaveAttribute(
+      "href",
+      "/privacidade/",
+    );
+  });
+
   it("creates the account, logs in and goes home", async () => {
     let signedUp = false;
     const fetchMock = mockApi({

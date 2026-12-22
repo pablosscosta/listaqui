@@ -70,6 +70,10 @@ export default function SignUpPage() {
         <button className={formStyles.button} type="submit" disabled={signUp.isPending}>
           {signUp.isPending ? "Criando conta…" : "Criar conta"}
         </button>
+        {/* A page outside the app (served by Django), so a plain link instead of a router Link. */}
+        <p className={formStyles.hint}>
+          O que o Listaqui guarda e como apagar: <a href="/privacidade/">aviso de privacidade</a>.
+        </p>
       </form>
     </AuthLayout>
   );

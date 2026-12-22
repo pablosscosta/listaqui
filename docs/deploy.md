@@ -173,6 +173,7 @@ SITE=https://usuario.pythonanywhere.com; JAR=$(mktemp); curl -s -c "$JAR" -o /de
 - **Backup:** cada deploy guarda uma cópia do banco em `~/listaqui/backend/backups/`. Para ter uma cópia fora do servidor, baixe o arquivo mais recente pela aba **Files**. Para fazer uma cópia sem deploy, rode o script de novo: sem mudanças na `main`, ele só refaz o backup, as checagens e o reload.
 - **Restaurar um backup:** pare o app (**Disable** na aba **Web**), copie o arquivo escolhido sobre `backend/db.sqlite3`, ligue o app de novo.
 - **Logs:** na aba **Web**, em **Log files** (erros e acessos).
+- **Aviso de privacidade:** a página `/privacidade/` (`frontend/privacidade/index.html`) descreve os backups, o log de acessos (IP, página e horário) e o servidor nos EUA (conta em `pythonanywhere.com`, não em `eu.pythonanywhere.com`). Se algum deles mudar, atualize o texto.
 
 ## Se algo der errado
 

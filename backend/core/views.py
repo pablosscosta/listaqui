@@ -32,6 +32,12 @@ def about_page(request: HttpRequest) -> HttpResponse:
     return _compiled_page("sobre/index.html")
 
 
+@require_GET
+def privacy_page(request: HttpRequest) -> HttpResponse:
+    """Static privacy notice (issue #13), built and served like the presentation page."""
+    return _compiled_page("privacidade/index.html")
+
+
 # Files of the PWA that must live at the site root: the service worker only controls pages under
 # its own path, and the manifest is linked from index.html. Without these views, both paths would
 # fall into frontend_index and answer index.html.

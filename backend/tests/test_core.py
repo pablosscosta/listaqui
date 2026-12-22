@@ -38,6 +38,8 @@ def compiled_frontend(tmp_path: Path) -> Path:
     (tmp_path / "index.html").write_text("<div id='root'></div>", encoding="utf-8")
     (tmp_path / "sobre").mkdir()
     (tmp_path / "sobre" / "index.html").write_text("<h1>Sobre o Listaqui</h1>", encoding="utf-8")
+    (tmp_path / "privacidade").mkdir()
+    (tmp_path / "privacidade" / "index.html").write_text("<h1>Privacidade</h1>", encoding="utf-8")
     return tmp_path
 
 
@@ -61,7 +63,29 @@ def test_about_page_without_trailing_slash_redirects(
     assert response["Location"] == "/sobre/"
 
 
-@pytest.mark.parametrize("path", ["/", "/entrar", "/criar-conta", "/nao-existe", "/sobre/outra"])
+def test_privacy_page_is_public_and_serves_its_own_html(
+    client: Client, compiled_frontend: Path
+) -> None:
+    with override_settings(FRONTEND_DIST_DIR=compiled_frontend):
+        response = client.get("/privacidade/")
+
+    assert response.status_code == 200
+    assert response.content.decode() == "<h1>Privacidade</h1>"
+
+
+def test_privacy_page_without_trailing_slash_redirects(
+    client: Client, compiled_frontend: Path
+) -> None:
+    with override_settings(FRONTEND_DIST_DIR=compiled_frontend):
+        response = client.get("/privacidade")
+
+    assert response.status_code == 301
+    assert response["Location"] == "/privacidade/"
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/entrar", "/criar-conta", "/nao-existe", "/sobre/outra", "/privacidade/outra"]
+)
 def test_app_paths_still_serve_the_app_index(
     client: Client, compiled_frontend: Path, path: str
 ) -> None:

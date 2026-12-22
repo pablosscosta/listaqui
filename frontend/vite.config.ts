@@ -46,9 +46,15 @@ export default defineConfig({
         // woff2 is enough: every browser that runs a service worker reads it.
         globPatterns: ["**/*.{js,css,html,woff2,png,svg}"],
         // Only link previews read this image; the app never shows it, so phones do not download it.
-        // The /sobre/ page is for visitors, not for people using the app (spec 0006). Its CSS is
-        // named after the "sobre" input below; renaming that input means changing this glob.
-        globIgnores: ["static/og-image.png", "sobre/**", "static/assets/sobre-*.css"],
+        // The /sobre/ (spec 0006) and /privacidade/ (issue #13) pages are read online, not part of
+        // the app. Their CSS is named after the inputs below; renaming one means changing this glob.
+        globIgnores: [
+          "static/og-image.png",
+          "sobre/**",
+          "static/assets/sobre-*.css",
+          "privacidade/**",
+          "static/assets/privacidade-*.css",
+        ],
       },
     }),
   ],
@@ -56,12 +62,13 @@ export default defineConfig({
     outDir: "dist",
     assetsDir: "static/assets",
     emptyOutDir: true,
-    // Two pages: the app and the presentation page at /sobre/ (spec 0006), which is HTML and CSS
-    // only and shares no JavaScript with the app.
+    // Three pages: the app, the presentation page at /sobre/ (spec 0006) and the privacy notice at
+    // /privacidade/ (issue #13). The last two are HTML and CSS only and share no JavaScript with it.
     rolldownOptions: {
       input: {
         index: fileURLToPath(new URL("./index.html", import.meta.url)),
         sobre: fileURLToPath(new URL("./sobre/index.html", import.meta.url)),
+        privacidade: fileURLToPath(new URL("./privacidade/index.html", import.meta.url)),
       },
     },
   },

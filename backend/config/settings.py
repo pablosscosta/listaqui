@@ -173,6 +173,32 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
 }
 
+# Warnings and errors go to stderr, which PythonAnywhere writes to the app's error log. Django's
+# default sends the traceback of a 500 only to e-mail (mail_admins) when DEBUG is off, so without
+# this the log would not show it. 4xx responses are not logged (the access log has them), and the
+# formatter removes e-mails and invite tokens (core/logging.py).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "redacted": {
+            "()": "core.logging.RedactingFormatter",
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "stderr": {"class": "logging.StreamHandler", "formatter": "redacted"},
+    },
+    "root": {"handlers": ["stderr"], "level": "WARNING"},
+    "loggers": {
+        "django": {"handlers": ["stderr"], "level": "WARNING", "propagate": False},
+        "django.request": {"level": "ERROR"},
+        # The daily backup reports each copy (INFO), so the log shows the copies are being made.
+        "core": {"level": "INFO"},
+    },
+}
+
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 90  # 90 days: the household app should not log people out
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False  # Closing the app must not log the person out.
 SESSION_COOKIE_HTTPONLY = True

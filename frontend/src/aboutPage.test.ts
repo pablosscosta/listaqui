@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import aboutHtml from "../sobre/index.html?raw";
+import { FEEDBACK_EMAIL, FEEDBACK_MAILTO } from "./feedback";
 
 // The presentation page at /sobre/ (spec 0006) is plain HTML: these tests read it the way a
 // visitor and a link preview crawler do.
@@ -92,6 +93,18 @@ describe("about page", () => {
     expect(tech.getByText("Login com sessão e proteção contra CSRF.")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/ADR/);
     expect(tech.getByRole("link", { name: "Código no GitHub" })).toHaveAttribute("href", REPO);
+  });
+
+  it("offers sending a suggestion or problem by e-mail, with the address written out", () => {
+    const start = within(screen.getByRole("region", { name: "Usar o Listaqui" }));
+
+    expect(start.getByRole("link", { name: "Enviar sugestão ou problema" })).toHaveAttribute(
+      "href",
+      FEEDBACK_MAILTO,
+    );
+    expect(
+      start.getByText(`Abre o seu app de e-mail. Se não abrir, escreva para ${FEEDBACK_EMAIL}.`),
+    ).toBeInTheDocument();
   });
 
   it("links to the privacy notice at the end", () => {

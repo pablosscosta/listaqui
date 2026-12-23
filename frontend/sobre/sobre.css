@@ -375,6 +375,22 @@ main > section.band {
   list-style: disc;
 }
 
+/* Feedback (issue #15): the e-mail link, with the address written out for who has no mail app. */
+.feedback {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-graphite);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.feedback a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  font-size: 1rem;
+}
+
 footer {
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);

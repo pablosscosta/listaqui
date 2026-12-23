@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- Privacy notice (issue #13): a separate entry of the build, HTML and CSS only, like /sobre/
+     (ADR 0014). Django serves it at /privacidade/, with no login. Each statement here describes
+     what the code does today; change the text with the code. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FBF7EF" />
+    <meta
+      name="description"
+      content="Quais dados o Listaqui guarda, para quê, onde ficam e como apagar a sua conta."
+    />
+    <link rel="canonical" href="https://pablosscosta.pythonanywhere.com/privacidade/" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+    <title>Privacidade no Listaqui</title>
+    <link rel="stylesheet" crossorigin href="/static/assets/privacidade-DcvmK4Sq.css">
+  <link rel="manifest" href="/manifest.webmanifest"></head>
+  <body>
+    <header>
+      <a class="brand" href="/sobre/">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path
+            fill="var(--color-tomato)"
+            d="M16 1.5C9.6 1.5 4.5 6.5 4.5 12.8 4.5 21 16 30.5 16 30.5S27.5 21 27.5 12.8C27.5 6.5 22.4 1.5 16 1.5Z"
+          />
+          <path
+            fill="none"
+            stroke="var(--color-surface)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m10.5 13 3.8 3.8 7.2-7.3"
+          />
+        </svg>
+        <span>Listaqui</span>
+      </a>
+      <h1>Privacidade</h1>
+      <p class="lead">
+        O que o Listaqui guarda sobre você, para quê, onde fica e como apagar. O Listaqui é um
+        projeto pessoal de portfólio, sem fins comerciais.
+      </p>
+      <p class="updated">Atualizado em 23/12/2026.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="dados">
+        <h2 id="dados">O que fica guardado</h2>
+        <dl class="data">
+          <div>
+            <dt>Nome</dt>
+            <dd>Aparece para as pessoas da sua casa, como em “Ana vai comprar”.</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd>É o seu login. O Listaqui não manda e-mails e não mostra o seu e-mail à casa.</dd>
+          </div>
+          <div>
+            <dt>Senha</dt>
+            <dd>
+              Guardada só como hash, um código que confere a senha sem permitir lê-la. Ninguém vê a
+              sua senha, nem o responsável pelo app.
+            </dd>
+          </div>
+          <div>
+            <dt>Casa</dt>
+            <dd>O nome da casa, quem faz parte dela e o link de convite, para juntar a lista.</dd>
+          </div>
+          <div>
+            <dt>Itens</dt>
+            <dd>
+              Nome, observação, lista, situação e quem adicionou, vai comprar ou comprou cada item,
+              para a casa saber o que falta e ninguém comprar em dobro.
+            </dd>
+          </div>
+          <div>
+            <dt>Endereço IP</dt>
+            <dd>
+              Usado para limitar tentativas de login e evitar quem tenta adivinhar senhas. O
+              servidor também registra cada acesso (endereço IP, página e horário) para achar erros.
+              O registro de erros do app não guarda e-mails nem links de convite.
+            </dd>
+          </div>
+        </dl>
+        <p>Não há anúncios, rastreadores nem ferramentas de análise de uso.</p>
+      </section>
+
+      <section aria-labelledby="cookies">
+        <h2 id="cookies">Cookies</h2>
+        <p>O Listaqui usa só dois cookies, os dois necessários para o app funcionar:</p>
+        <ul>
+          <li>
+            <strong>sessionid</strong>: mantém você conectado por até 90 dias, mesmo fechando o app.
+            “Sair” apaga a sessão.
+          </li>
+          <li><strong>csrftoken</strong>: impede que outro site faça pedidos em seu nome.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="aparelho">
+        <h2 id="aparelho">No seu celular</h2>
+        <p>
+          Para abrir sem sinal, o app guarda no aparelho os arquivos dele e a última versão da lista
+          que você viu. Essa cópia é apagada quando você sai da conta, sai da casa ou exclui a
+          conta, e também quando outra pessoa entra no mesmo aparelho.
+        </p>
+      </section>
+
+      <section aria-labelledby="onde">
+        <h2 id="onde">Onde os dados ficam</h2>
+        <p>
+          Num servidor do PythonAnywhere, nos Estados Unidos, que hospeda o app. Uma cópia do banco
+          de dados é guardada no mesmo servidor uma vez por dia em que o app é usado, e outra cada
+          vez que o app é publicado. Ficam as sete últimas cópias diárias, as três últimas das
+          publicações e até três feitas pelo responsável. Ele pode baixar uma dessas cópias para o
+          próprio computador. Os dados não são vendidos nem passados a ninguém.
+        </p>
+      </section>
+
+      <section aria-labelledby="apagar">
+        <h2 id="apagar">Sair da casa e excluir a conta</h2>
+        <p>Os dados ficam guardados enquanto a sua conta existir. Você pode apagá-los no app:</p>
+        <ul>
+          <li>
+            <strong>Sair da casa:</strong> em Casa, toque em “Sair da casa”. Você deixa de ver a
+            lista. Os itens que você ia comprar voltam a ficar sem ninguém, e os que você adicionou
+            ou comprou continuam na lista da casa, sem o seu nome.
+          </li>
+          <li>
+            <strong>Excluir a conta:</strong> em Conta, toque em “Excluir minha conta” e confirme
+            com a senha. Você sai da casa do mesmo jeito, e o seu nome, e-mail e senha são apagados
+            na hora.
+          </li>
+        </ul>
+        <p>Se você era a última pessoa da casa, a casa é apagada com todos os itens.</p>
+        <p>
+          Um dado apagado ainda pode estar nas cópias do banco feitas antes, até cada uma ser
+          substituída por uma cópia nova do mesmo tipo ou apagada pelo responsável.
+        </p>
+      </section>
+
+      <section aria-labelledby="contato">
+        <h2 id="contato">Contato</h2>
+        <p>
+          O responsável pelo Listaqui é Pablo Costa. Para tirar dúvidas, pedir algo sobre os seus
+          dados, mandar uma sugestão ou relatar um problema, escreva para
+          <a
+            href="mailto:pablosousa013@gmail.com?subject=Listaqui%3A%20sugest%C3%A3o%20ou%20problema"
+            >pablosousa013@gmail.com</a
+          >.
+        </p>
+        <p>
+          A mensagem fica na caixa de e-mail do responsável, no Gmail (do Google), fora do app, e
+          serve apenas para responder a você. Não mande a sua senha.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        <a href="/">Abrir o Listaqui</a> ·
+        <a href="/sobre/">Sobre o projeto</a>
+      </p>
+    </footer>
+  </body>
+</html>

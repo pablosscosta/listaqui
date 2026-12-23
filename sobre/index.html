@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- Presentation page (spec 0006): a separate entry of the build, HTML and CSS only, so it loads
+     none of the app's JavaScript. Django serves it at /sobre/. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FBF7EF" />
+    <meta
+      name="description"
+      content="Projeto de portfólio: lista de compras compartilhada pela casa, feita em Django e React, com decisões documentadas e o app no ar para testar."
+    />
+    <link rel="canonical" href="https://pablosscosta.pythonanywhere.com/sobre/" />
+    <!-- Link preview for the portfolio. Crawlers need absolute URLs. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Listaqui" />
+    <meta property="og:url" content="https://pablosscosta.pythonanywhere.com/sobre/" />
+    <meta property="og:title" content="Listaqui: sobre o projeto" />
+    <meta
+      property="og:description"
+      content="Projeto de portfólio: lista de compras compartilhada pela casa, feita em Django e React, com decisões documentadas e o app no ar para testar."
+    />
+    <meta
+      property="og:image"
+      content="https://pablosscosta.pythonanywhere.com/static/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Listaqui: a lista de urgentes no celular, com um item que Bruno vai comprar e outro já comprado."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+    <title>Sobre o Listaqui</title>
+    <link rel="stylesheet" crossorigin href="/static/assets/sobre-B6K2Q12v.css">
+  <link rel="manifest" href="/manifest.webmanifest"></head>
+  <body>
+    <header class="hero">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path
+            fill="var(--color-tomato)"
+            d="M16 1.5C9.6 1.5 4.5 6.5 4.5 12.8 4.5 21 16 30.5 16 30.5S27.5 21 27.5 12.8C27.5 6.5 22.4 1.5 16 1.5Z"
+          />
+          <path
+            fill="none"
+            stroke="var(--color-surface)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m10.5 13 3.8 3.8 7.2-7.3"
+          />
+        </svg>
+        <h1>Listaqui</h1>
+      </div>
+      <p class="lead">
+        Lista de compras compartilhada pela casa, com lista do mês, lista de urgentes e aviso de
+        quem vai comprar cada item.
+      </p>
+      <nav class="actions" aria-label="Usar o app">
+        <a class="button primary" href="/">Abrir o Listaqui</a>
+        <a class="button secondary" href="/criar-conta">Criar conta</a>
+      </nav>
+      <figure class="demo">
+        <video
+          autoplay
+          muted
+          loop
+          playsinline
+          controls
+          poster="/static/demo/demo.jpg"
+          width="1706"
+          height="916"
+          aria-label="Bruno adiciona Café na lista de urgentes pelo computador. No celular, Ana vê o item, toca em Eu compro e depois em Comprei, e cada passo aparece na tela do Bruno."
+        >
+          <source src="/static/demo/demo.mp4" type="video/mp4" />
+        </video>
+        <figcaption>
+          Bruno põe café nos urgentes, Ana assume no mercado e ele acompanha. Dados fictícios.
+        </figcaption>
+      </figure>
+    </header>
+
+    <main>
+      <section aria-labelledby="what" class="band">
+        <h2 id="what">O que o app faz</h2>
+        <ul class="features">
+          <li>
+            <div class="shot" aria-hidden="true">
+              <div class="tabs">
+                <span class="tab selected">Urgentes <span class="count">2</span></span>
+                <span class="tab">Mensal <span class="count">5</span></span>
+              </div>
+            </div>
+            <h3>Duas listas</h3>
+            <p>A do mês, para a compra grande, e a de urgentes, para o que acabou hoje.</p>
+          </li>
+          <li>
+            <div class="shot" aria-hidden="true">
+              <div class="item">
+                <span class="name">Café</span>
+                <span class="claimed">Ana vai comprar</span>
+              </div>
+            </div>
+            <h3>Eu compro</h3>
+            <p>Todos veem quem vai comprar. Só uma pessoa assume cada item.</p>
+          </li>
+          <li>
+            <div class="shot" aria-hidden="true">
+              <div class="item">
+                <span class="name purchased-name">Café</span>
+                <span class="purchased"><span class="check">✓</span>Ana comprou</span>
+              </div>
+            </div>
+            <h3>Comprei</h3>
+            <p>O item fica riscado até alguém limpar os comprados.</p>
+          </li>
+          <li>
+            <div class="shot" aria-hidden="true">
+              <p class="offline">
+                <span class="alert">!</span>Sem conexão: mostrando a última versão.
+              </p>
+            </div>
+            <h3>Sem sinal</h3>
+            <p>Instalado no celular, mostra a última lista carregada no mercado.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="how">
+        <h2 id="how">Como usar</h2>
+        <ol class="steps">
+          <li>Crie sua conta.</li>
+          <li>Crie a casa.</li>
+          <li>Mande o link de convite para quem mora com você.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="tech">
+        <h2 id="tech">Decisões técnicas</h2>
+        <ul class="stack" aria-label="Stack">
+          <li>Django 6</li>
+          <li>Django REST Framework</li>
+          <li>React 19</li>
+          <li>TypeScript</li>
+          <li>PWA</li>
+          <li>SQLite</li>
+        </ul>
+        <ul class="decisions">
+          <li>API REST em Django e app em React, servidos no mesmo endereço.</li>
+          <li>Login com sessão e proteção contra CSRF.</li>
+          <li>O servidor garante que só uma pessoa assume cada item.</li>
+          <li>A lista se atualiza sozinha a cada 10 segundos.</li>
+          <li>Instalável no celular e com leitura sem conexão.</li>
+          <li>Testes automáticos nos dois lados, rodando no GitHub a cada mudança.</li>
+        </ul>
+        <p class="links">
+          <a href="https://github.com/pablosscosta/listaqui">Código no GitHub</a>
+        </p>
+      </section>
+
+      <section aria-labelledby="start" class="closing">
+        <h2 id="start">Usar o Listaqui</h2>
+        <nav class="actions" aria-label="Começar a usar">
+          <a class="button primary" href="/">Abrir o Listaqui</a>
+          <a class="button secondary" href="/criar-conta">Criar conta</a>
+        </nav>
+        <ul class="limits" aria-label="Antes de começar">
+          <li>Não há recuperação de senha por e-mail.</li>
+          <li>Cada pessoa participa de uma casa.</li>
+          <li>Sem sinal, o app mostra a lista, mas não salva mudanças.</li>
+          <li>Projeto de portfólio, em hospedagem gratuita.</li>
+        </ul>
+        <div class="feedback">
+          <p class="links">
+            <a
+              href="mailto:pablosousa013@gmail.com?subject=Listaqui%3A%20sugest%C3%A3o%20ou%20problema"
+              >Enviar sugestão ou problema</a
+            >
+          </p>
+          <p>Abre o seu app de e-mail. Se não abrir, escreva para pablosousa013@gmail.com.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Projeto de portfólio de
+        <a href="https://portfolio-pablosscosta.netlify.app/">Pablo Costa</a> ·
+        <a href="https://github.com/pablosscosta/listaqui">Código no GitHub</a> ·
+        <a href="/privacidade/">Privacidade</a>
+      </p>
+    </footer>
+  </body>
+</html>

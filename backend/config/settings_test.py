@@ -18,3 +18,5 @@ STORAGES = {
 WHITENOISE_AUTOREFRESH = True
 # Each test run starts from zero request counts, without files left on disk.
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+# The daily copy only runs in the tests that turn it on, inside a temporary folder.
+DAILY_BACKUP_ENABLED = False

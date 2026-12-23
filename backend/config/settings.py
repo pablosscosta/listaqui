@@ -1,6 +1,7 @@
 """Django settings. Every environment-specific value comes from environment variables."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -67,6 +68,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "core.middleware.DailyBackupMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -104,6 +106,13 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+
+# Copies of the SQLite database (ADR 0016): one a day made by the app, one per deploy and one
+# before each restore. Each kind keeps its newest files; 13 copies fit easily in the 512 MiB disk.
+BACKUP_DIR = Path(os.environ.get("LISTAQUI_BACKUP_DIR") or BASE_DIR / "backups")
+BACKUPS_KEPT = {"daily": 7, "deploy": 3, "manual": 3}
+DAILY_BACKUP_ENABLED = env_bool("LISTAQUI_DAILY_BACKUP", default=True)
+DAILY_BACKUP_INTERVAL = timedelta(hours=24)
 
 AUTH_USER_MODEL = "accounts.User"
 

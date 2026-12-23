@@ -20,3 +20,4 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido, as alternati
 | [0014](0014-pagina-sobre-separada-do-app.md) | Página de apresentação em `/sobre/`, estática e separada do bundle do app, no mesmo endereço |
 | [0015](0015-excluir-conta-e-sair-da-casa.md) | Excluir a conta apaga a pessoa e mantém os itens da casa; a saída é uma regra só e a última pessoa apaga a casa |
 | [0016](0016-backup-diario-feito-pelo-app.md) | Backup diário do SQLite feito pelo próprio app, sem tarefa agendada, com rotação por tipo de cópia |
+| [0017](0017-feedback-dos-testadores-por-e-mail.md) | Feedback dos testadores por link `mailto:` no app, na `/sobre/` e na `/privacidade/`, sem guardar dado novo |

@@ -1,0 +1,44 @@
+# Reminder to renew the free web app on PythonAnywhere, which stops 1 month after each renewal
+# (docs/deploy.md, "Rotina"). Opens an issue on the 1st and the 15th, unless one is still open: a
+# monthly reminder would arrive on the very day the app stops.
+name: Lembrete de renovação
+
+on:
+  schedule:
+    - cron: "0 12 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: renovacao
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Abre a issue de renovação, se não houver uma aberta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          TITLE: Renovar o app no PythonAnywhere
+        run: |
+          open_count="$(gh issue list --state open --limit 100 --json title \
+            --jq '[.[] | select(.title == env.TITLE)] | length')"
+          if [ "$open_count" -gt 0 ]; then
+            echo "Já existe uma issue aberta com o título \"$TITLE\"."
+            exit 0
+          fi
+          gh issue create --title "$TITLE" --assignee "$OWNER" --body "$(cat <<'BODY'
+          O app gratuito do PythonAnywhere para 1 mês depois da última renovação.
+
+          1. Entre em pythonanywhere.com e abra a aba **Web**.
+          2. Clique em **Run until 1 month from today**.
+          3. Feche esta issue.
+
+          Passo a passo em `docs/deploy.md`, seção "Rotina".
+          BODY
+          )"

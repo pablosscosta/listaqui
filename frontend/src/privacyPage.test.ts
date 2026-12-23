@@ -52,7 +52,9 @@ describe("privacy page", () => {
       section("No seu celular").getByText(/apagada quando você sai da conta/),
     ).toBeInTheDocument();
     const where = section("Onde os dados ficam");
-    expect(where.getByText(/PythonAnywhere/)).toHaveTextContent("cinco mais recentes");
+    expect(where.getByText(/PythonAnywhere/)).toHaveTextContent(
+      "Ficam as sete últimas cópias diárias, as três últimas das publicações e até três feitas pelo responsável.",
+    );
   });
 
   it("tells how to leave the household and delete the account, and what happens to the items", () => {
@@ -62,6 +64,7 @@ describe("privacy page", () => {
     expect(deleting.getByText(/“Excluir minha conta”/)).toBeInTheDocument();
     expect(deleting.getByText(/continuam na lista da casa, sem o seu nome/)).toBeInTheDocument();
     expect(deleting.getByText(/última pessoa da casa/)).toBeInTheDocument();
+    expect(deleting.getByText(/substituída por uma cópia nova do mesmo tipo/)).toBeInTheDocument();
   });
 
   it("gives a public contact and warns not to post personal data there", () => {

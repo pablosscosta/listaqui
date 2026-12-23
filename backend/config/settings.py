@@ -1,6 +1,7 @@
 """Django settings. Every environment-specific value comes from environment variables."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
@@ -67,6 +68,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "core.middleware.DailyBackupMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -104,6 +106,13 @@ DATABASES = {
         conn_max_age=600,
     )
 }
+
+# Copies of the SQLite database (ADR 0016): one a day made by the app, one per deploy and one
+# before each restore. Each kind keeps its newest files; 13 copies fit easily in the 512 MiB disk.
+BACKUP_DIR = Path(os.environ.get("LISTAQUI_BACKUP_DIR") or BASE_DIR / "backups")
+BACKUPS_KEPT = {"daily": 7, "deploy": 3, "manual": 3}
+DAILY_BACKUP_ENABLED = env_bool("LISTAQUI_DAILY_BACKUP", default=True)
+DAILY_BACKUP_INTERVAL = timedelta(hours=24)
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -162,6 +171,32 @@ REST_FRAMEWORK = {
     # client can forge; otherwise the client IP is the address added by the outermost proxy.
     "NUM_PROXIES": env_int("DJANGO_NUM_PROXIES", default=0),
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
+}
+
+# Warnings and errors go to stderr, which PythonAnywhere writes to the app's error log. Django's
+# default sends the traceback of a 500 only to e-mail (mail_admins) when DEBUG is off, so without
+# this the log would not show it. 4xx responses are not logged (the access log has them), and the
+# formatter removes e-mails and invite tokens (core/logging.py).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "redacted": {
+            "()": "core.logging.RedactingFormatter",
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "stderr": {"class": "logging.StreamHandler", "formatter": "redacted"},
+    },
+    "root": {"handlers": ["stderr"], "level": "WARNING"},
+    "loggers": {
+        "django": {"handlers": ["stderr"], "level": "WARNING", "propagate": False},
+        "django.request": {"level": "ERROR"},
+        # The daily backup reports each copy (INFO), so the log shows the copies are being made.
+        "core": {"level": "INFO"},
+    },
 }
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 90  # 90 days: the household app should not log people out

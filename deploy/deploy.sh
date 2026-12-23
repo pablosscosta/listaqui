@@ -15,7 +15,6 @@ BACKEND_DIR="$REPO_DIR/backend"
 VENV_DIR="$BACKEND_DIR/.venv"
 DIST_DIR="$REPO_DIR/frontend/dist"
 DIST_BRANCH="frontend-dist"
-BACKUPS_KEPT=5
 WSGI_FILE="${LISTAQUI_WSGI_FILE:-/var/www/${USER}_pythonanywhere_com_wsgi.py}"
 SITE_URL="${LISTAQUI_SITE_URL:-https://${USER}.pythonanywhere.com}"
 
@@ -62,27 +61,15 @@ install_dependencies() {
   "$VENV_DIR/bin/pip" install --quiet --no-cache-dir -r "$BACKEND_DIR/requirements.txt"
 }
 
-# SQLite's online backup API: a consistent copy even if the app is writing at the same time.
+# SQLite's online backup API (core/backup.py): a consistent copy even if the app is writing at the
+# same time. The deploy copies keep their own rotation, apart from the daily ones (ADR 0016).
 backup_database() {
   step "Fazendo backup do banco"
-  local db="$BACKEND_DIR/db.sqlite3" backups="$BACKEND_DIR/backups"
-  if [[ ! -f "$db" ]]; then
-    echo "Ainda não há banco em $db; nada a copiar."
+  if [[ ! -f "$BACKEND_DIR/db.sqlite3" ]]; then
+    echo "Ainda não há banco em $BACKEND_DIR/db.sqlite3; nada a copiar."
     return
   fi
-  mkdir -p "$backups"
-  local target
-  target="$backups/db-$(date +%Y%m%d-%H%M%S).sqlite3"
-  "$VENV_DIR/bin/python" -c '
-import sqlite3, sys
-source, target = sqlite3.connect(sys.argv[1]), sqlite3.connect(sys.argv[2])
-with target:
-    source.backup(target)
-source.close()
-target.close()
-' "$db" "$target"
-  echo "Backup: $target"
-  ls -1t "$backups"/db-*.sqlite3 | tail -n +$((BACKUPS_KEPT + 1)) | xargs -r rm --
+  (cd "$BACKEND_DIR" && "$VENV_DIR/bin/python" manage.py backup_db --kind deploy)
 }
 
 run_django_commands() {

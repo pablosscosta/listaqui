@@ -16,7 +16,7 @@ Conferido na documentação do PythonAnywhere em 17/12/2026 (páginas de preços
 | Node | Não vem instalado; só via nvm | O build fica no CI. |
 | Banco | Sem MySQL e sem PostgreSQL para contas novas | SQLite em disco ([ADR 0009](adr/0009-banco-sqlite.md)). |
 | Tarefas agendadas | Não há para contas criadas depois de 15/01/2026 (só as antigas têm 1 diária) | O próprio app faz a cópia diária do banco ([ADR 0016](adr/0016-backup-diario-feito-pelo-app.md)). |
-| Logs | Erros, acessos e servidor, ligados na aba **Web** em **Log files** | O tempo de guarda não está na documentação; ver [Logs](#logs). |
+| Logs | Erros, acessos e servidor, ligados na aba **Web** em **Log files** | O tempo de guarda não está na documentação. Em 23/12/2026, seis dias depois do primeiro deploy, só o log de acessos tinha sido rotacionado (um `access.log.1`); ver [Logs](#logs). |
 | Internet de saída | Só sites de uma lista liberada (GitHub e PyPI estão nela) | `git fetch` e `pip install` funcionam. |
 | SSH | Não há | Tudo é feito pelo console no navegador. |
 | HTTPS | Automático em `*.pythonanywhere.com`, com a opção **Force HTTPS** | Ver [HTTPS](#https). |
@@ -236,11 +236,11 @@ Se a cópia estiver corrompida ou não for um banco do Listaqui, o comando para 
 ### Logs
 
 Na aba **Web**, em **Log files**, ou no console, em `/var/log/`:
-- **Erros** (`usuario.pythonanywhere.com.error.log`): tudo o que o Django escreve no stderr. O `LOGGING` (`backend/config/settings.py`) manda para lá os erros 500 com o traceback e os avisos do app. Sem ele, com `DEBUG` desligado, o Django só mandaria o traceback por e-mail, e o log não mostraria a causa. Respostas 4xx não entram (o log de acessos já as tem).
+- **Erros** (`usuario.pythonanywhere.com.error.log`): os erros 500 com o traceback e as mensagens do app, como o backup diário. Quem escreve esse arquivo é um handler de log que o PythonAnywhere põe na raiz do `logging` depois de o Django configurar o log, no formato `<data>: <mensagem>`. Por isso o `LOGGING` (`backend/config/settings.py`) não cria handler próprio e deixa tudo propagar até a raiz ([issue #36](https://github.com/pablosscosta/listaqui/issues/36)). Respostas 4xx não entram (o log de acessos já as tem).
 - **Acessos** (`usuario.pythonanywhere.com.access.log`): uma linha por requisição, com IP, caminho e horário. É do PythonAnywhere e está descrito na [página de privacidade](#aviso-de-privacidade).
-- **Servidor** (`usuario.pythonanywhere.com.server.log`): início e parada dos processos.
+- **Servidor** (`usuario.pythonanywhere.com.server.log`): o que o processo escreve no stdout e no stderr, como o início e a parada dos processos. O app não escreve nele.
 
-O log de erros não guarda e-mails nem códigos de convite: o `RedactingFormatter` (`backend/core/logging.py`) troca e-mails por `[e-mail]` e o código do convite em `/invites/...` por `[convite]`, inclusive dentro do traceback. O traceback mostra as linhas de código e a mensagem do erro, não os valores das variáveis. O caminho registrado não inclui a query string. Outro dado que um dia aparecer numa mensagem de erro (um nome, por exemplo) não é removido; por isso as mensagens de erro do código não citam dados de quem usa o app.
+O log de erros não guarda e-mails nem códigos de convite: ao criar cada registro de log, o app troca e-mails por `[e-mail]` e o código do convite em `/invites/...` por `[convite]`, inclusive dentro do traceback (`configure_logging` em `backend/core/logging.py`). Como a troca acontece antes de qualquer handler formatar o registro, ela vale também para o handler do PythonAnywhere. O traceback mostra as linhas de código e a mensagem do erro, não os valores das variáveis. O caminho registrado não inclui a query string. Outro dado que um dia aparecer numa mensagem de erro (um nome, por exemplo) não é removido; por isso as mensagens de erro do código não citam dados de quem usa o app.
 
 Para ver os últimos erros:
 

@@ -173,26 +173,16 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "core.exceptions.api_exception_handler",
 }
 
-# Warnings and errors go to stderr, which PythonAnywhere writes to the app's error log. Django's
-# default sends the traceback of a 500 only to e-mail (mail_admins) when DEBUG is off, so without
-# this the log would not show it. 4xx responses are not logged (the access log has them), and the
-# formatter removes e-mails and invite tokens (core/logging.py).
+# Logs go to the handlers of the host: on PythonAnywhere, the one it adds to the root logger writes
+# the error log (issue #36). The app adds no handler of its own, which would repeat each line in the
+# server.log. configure_logging removes e-mails and invite tokens from every record, traceback
+# included, before any handler formats it (core/logging.py). 4xx responses stay out (the access log
+# has them).
+LOGGING_CONFIG = "core.logging.configure_logging"
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {
-        "redacted": {
-            "()": "core.logging.RedactingFormatter",
-            "format": "{asctime} {levelname} {name}: {message}",
-            "style": "{",
-        },
-    },
-    "handlers": {
-        "stderr": {"class": "logging.StreamHandler", "formatter": "redacted"},
-    },
-    "root": {"handlers": ["stderr"], "level": "WARNING"},
     "loggers": {
-        "django": {"handlers": ["stderr"], "level": "WARNING", "propagate": False},
         "django.request": {"level": "ERROR"},
         # The daily backup reports each copy (INFO), so the log shows the copies are being made.
         "core": {"level": "INFO"},

@@ -4,18 +4,19 @@ O Listaqui roda num app web gratuito do PythonAnywhere ([ADR 0010](adr/0010-hosp
 
 ## O que o plano gratuito oferece
 
-Conferido na documentação do PythonAnywhere em 17/12/2026 (páginas de preços, *Free accounts features*, *Python versions*, *Node*, *Web app client IP addresses*, *HTTPS setup*, *Reload web app* e o post do blog de 15/12/2025 sobre as mudanças no plano gratuito).
+Conferido na documentação do PythonAnywhere em 17/12/2026 (páginas de preços, *Free accounts features*, *Python versions*, *Node*, *Web app client IP addresses*, *HTTPS setup*, *Reload web app* e o post do blog de 15/12/2025 sobre as mudanças no plano gratuito). Tarefas agendadas, disco, logs e validade conferidos de novo em 23/12/2026 (*Scheduled tasks*, *Disk quota*, *Internal server error* e o mesmo post).
 
 | Item | Plano gratuito | Efeito no Listaqui |
 |---|---|---|
 | App web | 1, com 1 processo, em `<usuario>.pythonanywhere.com` | Sem domínio próprio. Um processo basta para uma casa. |
-| Validade | O app para depois de 1 mês sem renovação | O PythonAnywhere avisa por e-mail; renove na aba **Web**. Nada é apagado. |
-| Disco | 512 MiB | Código, virtualenv, banco e backups cabem; Node e `node_modules` não caberiam junto. |
+| Validade | O app para depois de 1 mês sem renovação (eram 3 meses até 15/12/2025) | O PythonAnywhere avisa por e-mail e o repositório abre uma issue de lembrete; ver [Renovação](#renovação). Nada é apagado. |
+| Disco | 512 MiB | Código, virtualenv, banco e até 13 cópias do banco cabem; Node e `node_modules` não caberiam junto. |
 | CPU | 100 s por dia nos consoles | O deploy gasta poucos segundos; compilar o frontend aqui gastaria a cota. |
 | Python | 3.12 e 3.13 na imagem de sistema `innit` | O projeto usa 3.12. |
 | Node | Não vem instalado; só via nvm | O build fica no CI. |
 | Banco | Sem MySQL e sem PostgreSQL para contas novas | SQLite em disco ([ADR 0009](adr/0009-banco-sqlite.md)). |
-| Tarefas agendadas | Não há para contas novas | O backup roda a cada deploy, não por agendamento. |
+| Tarefas agendadas | Não há para contas criadas depois de 15/01/2026 (só as antigas têm 1 diária) | O próprio app faz a cópia diária do banco ([ADR 0016](adr/0016-backup-diario-feito-pelo-app.md)). |
+| Logs | Erros, acessos e servidor, ligados na aba **Web** em **Log files** | O tempo de guarda não está na documentação; ver [Logs](#logs). |
 | Internet de saída | Só sites de uma lista liberada (GitHub e PyPI estão nela) | `git fetch` e `pip install` funcionam. |
 | SSH | Não há | Tudo é feito pelo console no navegador. |
 | HTTPS | Automático em `*.pythonanywhere.com`, com a opção **Force HTTPS** | Ver [HTTPS](#https). |
@@ -115,7 +116,7 @@ O script ([`deploy/deploy.sh`](../deploy/deploy.sh)), em ordem:
 3. Avança o código para a `main` (`git merge --ff-only`).
 4. Troca o `frontend/dist` pelo build da `frontend-dist`.
 5. Instala as dependências de produção (`requirements.txt`, sem as de desenvolvimento).
-6. Copia o banco para `backend/backups/` e mantém as 5 cópias mais recentes.
+6. Copia o banco para `backend/backups/deploy-<data>.sqlite3` (`manage.py backup_db --kind deploy`) e mantém as 3 cópias de deploy mais recentes.
 7. Roda `migrate`, `collectstatic` e `check --deploy`.
 8. Recarrega o app tocando no arquivo WSGI (o mesmo efeito do botão **Reload**).
 9. Confere `https://usuario.pythonanywhere.com/api/health/` e se o endereço com `http://` redireciona para `https://`.
@@ -169,11 +170,106 @@ SITE=https://usuario.pythonanywhere.com; JAR=$(mktemp); curl -s -c "$JAR" -o /de
 
 ## Rotina
 
-- **Renovação mensal:** quando chegar o e-mail do PythonAnywhere, clique em **Run until 1 month from today** na aba **Web**.
-- **Backup:** cada deploy guarda uma cópia do banco em `~/listaqui/backend/backups/`. Para ter uma cópia fora do servidor, baixe o arquivo mais recente pela aba **Files**. Para fazer uma cópia sem deploy, rode o script de novo: sem mudanças na `main`, ele só refaz o backup, as checagens e o reload.
-- **Restaurar um backup:** pare o app (**Disable** na aba **Web**), copie o arquivo escolhido sobre `backend/db.sqlite3`, ligue o app de novo.
-- **Logs:** na aba **Web**, em **Log files** (erros e acessos).
-- **Aviso de privacidade:** a página `/privacidade/` (`frontend/privacidade/index.html`) descreve os backups, o log de acessos (IP, página e horário) e o servidor nos EUA (conta em `pythonanywhere.com`, não em `eu.pythonanywhere.com`). Se algum deles mudar, atualize o texto.
+### Renovação
+
+O app gratuito para 1 mês depois da última renovação. O PythonAnywhere manda um e-mail antes, e o workflow [`renovacao.yml`](../.github/workflows/renovacao.yml) abre a issue "Renovar o app no PythonAnywhere" nos dias 1 e 15 de cada mês, se não houver uma aberta. Dois lembretes por mês porque um só cairia no mesmo dia em que o app para.
+
+Sua vez, a cada issue de lembrete:
+1. Na aba **Web**, clique em **Run until 1 month from today**.
+2. Feche a issue.
+
+Se o app parar, nada é apagado: o mesmo botão o liga de novo. O GitHub desliga workflows agendados de repositórios públicos depois de 60 dias sem commits; se o lembrete parar de chegar, reative em **Actions → Lembrete de renovação → Enable workflow**.
+
+### Backup
+
+O banco é copiado com a API de backup do SQLite, que gera uma cópia consistente mesmo com o app gravando ([ADR 0016](adr/0016-backup-diario-feito-pelo-app.md)). As cópias ficam em `~/listaqui/backend/backups/`, cada tipo com a sua rotação:
+
+| Tipo | Quando | Ficam |
+|---|---|---|
+| `daily-<data>.sqlite3` | Feita pelo app na primeira requisição depois de 24 h sem cópia diária | 7 |
+| `deploy-<data>.sqlite3` | A cada deploy, antes do `migrate` | 3 |
+| `manual-<data>.sqlite3` | Com `manage.py backup_db` e antes de cada restauração | 3 |
+
+As cópias guardam e-mails e hashes de senha, então a pasta é criada só para a conta (`700`) e cada cópia também (`600`). Uma cópia interrompida não entra na rotação, e o arquivo parcial é apagado.
+
+Com o app aberto em algum celular, a consulta a cada 10 s garante a cópia diária. Num dia sem nenhum acesso não sai cópia, mas o banco também não mudou. No total são até 13 cópias: com o banco abaixo de 30 MiB, elas ocupam menos de 400 MiB. Confira o tamanho de vez em quando:
+
+```bash
+du -sh ~/listaqui/backend/db.sqlite3 ~/listaqui/backend/backups
+```
+
+Para uma cópia fora do servidor, baixe a mais recente pela aba **Files**. Para uma cópia na hora:
+
+```bash
+cd ~/listaqui/backend && .venv/bin/python manage.py backup_db
+```
+
+Uma falha na cópia diária não chega a quem usa o app: aparece no log de erros como `O backup diário do banco falhou.`
+
+### Restaurar um backup
+
+O comando `restore_db` confere se o arquivo é uma cópia íntegra do banco do Listaqui, guarda o banco atual como cópia `manual` e então copia o backup sobre o banco com a mesma API de backup. Sua vez, no console Bash:
+
+1. Na aba **Web**, clique em **Disable** para ninguém gravar durante a troca.
+2. Veja as cópias e escolha uma:
+
+```bash
+ls -lt ~/listaqui/backend/backups/
+```
+
+3. Restaure, trocando o nome do arquivo:
+
+```bash
+cd ~/listaqui/backend && .venv/bin/python manage.py restore_db backups/daily-20261223-101500-123456.sqlite3
+```
+
+4. Aplique as migrações. Uma cópia de antes de um deploy pode ter o esquema antigo do banco, e o código atual precisa do novo:
+
+```bash
+cd ~/listaqui/backend && .venv/bin/python manage.py migrate --noinput
+```
+
+5. Na aba **Web**, clique em **Enable** e abra o app para conferir a lista.
+
+Se a cópia estiver corrompida ou não for um banco do Listaqui, o comando para com a mensagem "A cópia ... está corrompida" ou "... não é um banco do Listaqui" e não muda o banco. Para desfazer uma restauração, rode o `restore_db` com a cópia `manual` que ele acabou de criar; a rotação nunca apaga o arquivo que acabou de ser restaurado. Os testes `test_restore_brings_back_the_data_of_the_copy`, `test_restore_refuses_a_corrupted_copy_and_keeps_the_database` e `test_restore_refuses_files_that_are_not_a_copy_of_the_app` cobrem esses casos.
+
+### Logs
+
+Na aba **Web**, em **Log files**, ou no console, em `/var/log/`:
+- **Erros** (`usuario.pythonanywhere.com.error.log`): tudo o que o Django escreve no stderr. O `LOGGING` (`backend/config/settings.py`) manda para lá os erros 500 com o traceback e os avisos do app. Sem ele, com `DEBUG` desligado, o Django só mandaria o traceback por e-mail, e o log não mostraria a causa. Respostas 4xx não entram (o log de acessos já as tem).
+- **Acessos** (`usuario.pythonanywhere.com.access.log`): uma linha por requisição, com IP, caminho e horário. É do PythonAnywhere e está descrito na [página de privacidade](#aviso-de-privacidade).
+- **Servidor** (`usuario.pythonanywhere.com.server.log`): início e parada dos processos.
+
+O log de erros não guarda e-mails nem códigos de convite: o `RedactingFormatter` (`backend/core/logging.py`) troca e-mails por `[e-mail]` e o código do convite em `/invites/...` por `[convite]`, inclusive dentro do traceback. O traceback mostra as linhas de código e a mensagem do erro, não os valores das variáveis. O caminho registrado não inclui a query string. Outro dado que um dia aparecer numa mensagem de erro (um nome, por exemplo) não é removido; por isso as mensagens de erro do código não citam dados de quem usa o app.
+
+Para ver os últimos erros:
+
+```bash
+tail -40 /var/log/usuario.pythonanywhere.com.error.log
+```
+
+### Aviso de privacidade
+
+A página `/privacidade/` (`frontend/privacidade/index.html`) descreve as cópias do banco, o log de acessos (IP, página e horário), o log de erros e o servidor nos EUA (conta em `pythonanywhere.com`, não em `eu.pythonanywhere.com`). Se algum deles mudar, atualize o texto e a data "Atualizado em".
+
+### Sua vez: depois do deploy da issue #14
+
+1. As cópias antigas do deploy (`db-*.sqlite3`) não entram na nova rotação. Confira que já há uma cópia `deploy-` e uma `daily-`:
+
+```bash
+ls -lt ~/listaqui/backend/backups/
+```
+
+   Então apague as antigas:
+
+```bash
+rm ~/listaqui/backend/backups/db-*.sqlite3
+```
+
+2. Abra o app e, em seguida, confira que apareceu uma cópia `daily-` de hoje com `ls -lt ~/listaqui/backend/backups/`.
+3. Teste a restauração com a cópia `daily-` de hoje, seguindo [Restaurar um backup](#restaurar-um-backup).
+4. Rode `ls -lh /var/log/ | grep pythonanywhere` e anote quantos arquivos de cada log existem (por exemplo `error.log.1`, `.2.gz`). Isso mostra por quanto tempo o PythonAnywhere guarda os logs, o que a documentação não diz.
+5. No GitHub, em **Actions → Lembrete de renovação → Run workflow**, rode o lembrete uma vez e confira que a issue foi aberta.
 
 ## Se algo der errado
 

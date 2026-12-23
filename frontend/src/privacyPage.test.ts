@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import privacyHtml from "../privacidade/index.html?raw";
+import { FEEDBACK_EMAIL, FEEDBACK_MAILTO } from "./feedback";
 
 // The privacy notice at /privacidade/ (issue #13) is plain HTML, read here the way a visitor does.
 const page = new DOMParser().parseFromString(privacyHtml, "text/html");
@@ -67,15 +68,17 @@ describe("privacy page", () => {
     expect(deleting.getByText(/substituída por uma cópia nova do mesmo tipo/)).toBeInTheDocument();
   });
 
-  it("gives a public contact and warns not to post personal data there", () => {
+  it("gives the feedback e-mail as contact and says the message stays outside the app", () => {
     const contact = section("Contato");
 
-    expect(contact.getByRole("link", { name: "abra uma issue no GitHub" })).toHaveAttribute(
+    expect(contact.getByRole("link", { name: FEEDBACK_EMAIL })).toHaveAttribute(
       "href",
-      "https://github.com/pablosscosta/listaqui/issues",
+      FEEDBACK_MAILTO,
     );
-    expect(contact.getByText(/não escreva nela a sua senha nem o seu e-mail/)).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/@/);
+    expect(
+      contact.getByText(/caixa de e-mail do responsável, no Gmail \(do Google\), fora do app/),
+    ).toBeInTheDocument();
+    expect(contact.queryByRole("link", { name: /GitHub/ })).not.toBeInTheDocument();
   });
 
   it("leads back to the app and to the presentation page", () => {
